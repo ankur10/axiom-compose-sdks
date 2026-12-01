@@ -1,0 +1,1048 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Axiom Compose run API",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/agents/{key}/runs": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Run Agent",
+        "description": "Starts a run of the agent version deployed to the token's stage; in Dev, of its newest published version.\nThe run continues after the response: read it again until its status is SUCCEEDED, FAILED or CANCELLED.\n\nRetrying with the same `Idempotency-Key` returns the run the first request started (status 200).",
+        "operationId": "run_agent_v1_agents__key__runs_post",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1RunCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The run this Idempotency-Key already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{key}/runs": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Run Workflow",
+        "description": "Starts a run of the workflow version deployed to the token's stage. The run continues after the response:\nread it again until its status is SUCCEEDED, FAILED or CANCELLED.\n\nRetrying with the same `Idempotency-Key` returns the run the first request started (status 200).",
+        "operationId": "run_workflow_v1_workflows__key__runs_post",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1RunCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The run this Idempotency-Key already started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Upload File",
+        "description": "Stores the request body, the file's raw bytes, for runs in the token's stage to take as their `source`.",
+        "operationId": "upload_file_v1_files_post",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Filename"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1File"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/by-idempotency-key/{key}": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Recover Run",
+        "description": "Lookup only: recover this token's committed submission without dispatching work.",
+        "operationId": "recover_run_v1_runs_by_idempotency_key__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Get Run",
+        "description": "The run, with how far along it is. `steps=true` adds every step's status, attempts and timings.",
+        "operationId": "get_run_v1_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "steps",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Steps"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "V1RunCreate": {
+        "properties": {
+          "input": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Input",
+            "description": "Must match the workflow's input schema."
+          },
+          "mock": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mock",
+                  "fails_once",
+                  "bad_output",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mock",
+            "description": "Answer every agent step with the mock model in this mode: `mock` (sample answers), `fails_once`, `bad_output` or `error`. No model calls, no cost."
+          },
+          "review": {
+            "type": "boolean",
+            "title": "Review",
+            "description": "Bank statement workflow only: people review this run in Statements, and its tables show the statement as it stands.",
+            "default": false
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "use",
+              "skip",
+              "off"
+            ],
+            "title": "Cache",
+            "description": "use (when left out): answer from the cache when the item has it on; skip: run fresh and store the answer, replacing the cached one (a refresh; anyone who can run the item may); off: run fresh and store nothing."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "V1RunCreate"
+      },
+      "V1Run": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "module",
+              "workflow"
+            ],
+            "title": "Kind",
+            "description": "What ran."
+          },
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The agent's, Module's or workflow's key."
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "The version that ran."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "stage",
+              "production"
+            ],
+            "title": "Stage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "mock": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mock",
+                  "fails_once",
+                  "bad_output",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mock",
+            "description": "Set when agent steps answer with the mock model."
+          },
+          "input": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Input"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output",
+            "description": "Matches the workflow's output schema once the run succeeds."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "steps_total": {
+            "type": "integer",
+            "title": "Steps Total",
+            "description": "Every step of the version that ran, including steps a branch may skip."
+          },
+          "steps_completed": {
+            "type": "integer",
+            "title": "Steps Completed",
+            "description": "Steps that succeeded, were skipped with their branch, or reused an earlier run."
+          },
+          "running": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Running",
+            "description": "The names of the steps running now; several while branches run side by side."
+          },
+          "cache_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hit",
+                  "miss",
+                  "skipped",
+                  "not_cached"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Status",
+            "description": "hit, miss, skipped or not_cached."
+          },
+          "cache_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Reason",
+            "description": "Why it wasn't looked up or stored, when it wasn't."
+          },
+          "cached_from_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached From Run Id",
+            "description": "The run the answer came from, when you can see it."
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/V1RunStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps",
+            "description": "Every step, in the order the workflow lists them. Only with `steps=true`."
+          },
+          "tables": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/V1TableLink"
+            },
+            "type": "object",
+            "title": "Tables",
+            "description": "Each table output, read with GET /v1/runs/{id}/tables/{name}. Filled on GET /v1/runs/{id}."
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V1Review"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set for a run started with review: the statement people review it in."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "key",
+          "version",
+          "stage",
+          "status",
+          "input",
+          "output",
+          "error",
+          "error_kind",
+          "created_at",
+          "started_at",
+          "completed_at",
+          "steps_total",
+          "steps_completed"
+        ],
+        "title": "V1Run"
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "RUNNING",
+          "WAITING",
+          "SUCCEEDED",
+          "FAILED",
+          "CANCELLED"
+        ],
+        "title": "RunStatus",
+        "description": "Execution axis only. Review status is a separate axis and never shares this vocabulary."
+      },
+      "V1RunStep": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V1Approval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The step's id in the workflow."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "agent, module or condition."
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch",
+            "description": "The branch a condition took."
+          },
+          "reused": {
+            "type": "boolean",
+            "title": "Reused",
+            "description": "The result came from an earlier run (run again from a step).",
+            "default": false
+          },
+          "cache_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hit",
+                  "miss",
+                  "skipped",
+                  "not_cached"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Status",
+            "description": "hit, miss, skipped or not_cached."
+          },
+          "cache_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Reason",
+            "description": "Why it wasn't looked up or stored, when it wasn't."
+          },
+          "cached_from_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached From Run Id",
+            "description": "The run the answer came from, when you can see it."
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "attempts",
+          "max_attempts",
+          "started_at",
+          "completed_at"
+        ],
+        "title": "V1RunStep",
+        "description": "One step of a run. Its input and output are left out; `/runs/{id}/steps/{step_id}/record` has what it kept."
+      },
+      "V1Approval": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/V1ApprovalChoice"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "choices",
+          "can_decide"
+        ],
+        "title": "V1Approval"
+      },
+      "V1ApprovalChoice": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "V1ApprovalChoice"
+      },
+      "StepStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "RUNNING",
+          "WAITING",
+          "SUCCEEDED",
+          "FAILED",
+          "SKIPPED",
+          "CANCELLED"
+        ],
+        "title": "StepStatus"
+      },
+      "V1TableLink": {
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "href"
+        ],
+        "title": "V1TableLink"
+      },
+      "V1Review": {
+        "properties": {
+          "statement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Statement Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "running, ready or failed: the statement's, after any re-run."
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Where people review it in the app."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "When a person last re-ran it or added or changed a fix: read the tables again after it moves."
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "statement_id",
+          "status",
+          "url",
+          "updated_at",
+          "summary"
+        ],
+        "title": "V1Review"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "V1File": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Pass this as a run's `source` input, in the same stage."
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "filename",
+          "bytes",
+          "sha256"
+        ],
+        "title": "V1File"
+      }
+    }
+  }
+}
