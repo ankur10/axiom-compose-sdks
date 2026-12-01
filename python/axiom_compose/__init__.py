@@ -1,11 +1,15 @@
 """A server-side client for the Axiom Compose run API."""
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any, Literal, TypedDict
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+MAX_FILE_BYTES = 50_000_000
 
 
 class Run(TypedDict):
@@ -46,6 +50,12 @@ class Compose:
         self._headers = {"Authorization": f"Bearer {api_key}", "X-Axiom-Grant": grant_id}
         self._opener = build_opener(_NoRedirect())
 
+    @classmethod
+    def from_env(cls) -> "Compose":
+        """Use the API URL, key and grant configured for this server process."""
+        return cls(api_url=os.environ["AXIOM_API_URL"], api_key=os.environ["AXIOM_API_KEY"],
+                   grant_id=os.environ["AXIOM_GRANT_ID"])
+
     def _request(self, path: str, body: bytes | None = None, headers: dict | None = None,
                  timeout: float = 30) -> Any:
         request = Request(self._base + path, data=body, headers={**self._headers, **(headers or {})})
@@ -64,7 +74,11 @@ class Compose:
 
     def upload(self, filename: str | Path) -> str:
         file = Path(filename)
-        return self._request("/files?" + urlencode({"filename": file.name}), file.read_bytes(),
+        with file.open("rb") as stream:
+            content = stream.read(MAX_FILE_BYTES + 1)
+        if len(content) > MAX_FILE_BYTES:
+            raise ValueError("A file is at most 50 MB (50,000,000 bytes).")
+        return self._request("/files?" + urlencode({"filename": file.name}), content,
                              {"Content-Type": "application/octet-stream"})["source"]
 
     def _start(self, collection: str, key: str, inputs: dict, request_id: str) -> Run:

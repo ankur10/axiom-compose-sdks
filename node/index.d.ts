@@ -11,6 +11,7 @@ export class ComposeError extends Error {
 }
 export class Compose {
   constructor(options: { apiUrl: string; apiKey: string; grantId: string });
+  static fromEnv(): Compose;
   upload(filename: string): Promise<string>;
   startAgent(key: string, inputs: Record<string, unknown>, idempotencyKey: string): Promise<Run>;
   startWorkflow(key: string, inputs: Record<string, unknown>, idempotencyKey: string): Promise<Run>;

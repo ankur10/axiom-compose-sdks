@@ -1,12 +1,14 @@
-"""Run with python -m unittest discover -s tests from the SDK checkout (requires Node 20+)."""
+"""Exercise both server SDKs against the same local HTTP contract."""
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
@@ -17,41 +19,70 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def reply(self, status, body):
+        self.send_response(status)
+        self.end_headers()
+        self.wfile.write(json.dumps(body).encode())
+
+    def authenticated(self):
+        if self.headers.get("Authorization") == "Bearer fixture" and self.headers.get("X-Axiom-Grant") == "grant":
+            return True
+        self.send_error(401)
+        return False
+
     def do_GET(self):
-        self.server.paths.append(self.path)
-        if self.headers.get("Authorization") != "Bearer fixture" or self.headers.get("X-Axiom-Grant") != "grant":
-            self.send_error(401)
+        if not self.authenticated():
             return
-        if self.path.endswith("/redirect"):
+        if self.path == "/v1/runs/redirect":
             self.send_response(302)
             self.send_header("Location", "/unexpected")
             self.end_headers()
+        elif self.path == "/v1/runs/by-idempotency-key/recover":
+            self.reply(200, {"id": "recovered"})
+        else:
+            self.reply(404, {"detail": {"code": "not_found", "message": "Unknown run"}})
+
+    def do_POST(self):
+        if not self.authenticated():
             return
-        found = self.path == "/v1/runs/by-idempotency-key/recover"
-        self.send_response(200 if found else 404)
-        self.end_headers()
-        self.wfile.write(json.dumps({"id": "recovered"} if found else {
-            "detail": {"code": "not_found", "message": "Unknown run"}}).encode())
+        size = len(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/v1/files?filename=limit.pdf" and size == 50_000_000:
+            self.reply(201, {"source": "stored"})
+        else:
+            self.reply(422, {"detail": {"code": "unexpected_request"}})
 
 
 class Clients(unittest.TestCase):
-    def test_recovery_errors_and_redirects(self):
-        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
-            server.paths = []
-            thread = Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            url = f"http://127.0.0.1:{server.server_port}/v1"
-            try:
-                client = Compose(api_url=url, api_key="fixture", grant_id="grant")
-                self.assertEqual(client.find_run("recover")["id"], "recovered")
-                for key, status, code in [("absent", 404, "not_found"), ("redirect", 302, "http_error")]:
-                    with self.assertRaises(ComposeError) as caught:
-                        client.get_run(key)
-                    self.assertEqual((caught.exception.status, caught.exception.code), (status, code))
-                subprocess.run(["node", str(ROOT / "tests/check-client.mjs")], check=True,
-                               env={**os.environ, "TEST_URL": url})
-                self.assertEqual(server.paths, [
-                    "/v1/runs/by-idempotency-key/recover", "/v1/runs/absent", "/v1/runs/redirect"] * 2)
-            finally:
-                server.shutdown()
-                thread.join()
+    def setUp(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        env = patch.dict(os.environ, AXIOM_API_URL=f"http://127.0.0.1:{server.server_port}/v1",
+                         AXIOM_API_KEY="fixture", AXIOM_GRANT_ID="grant")
+        env.start()
+        self.addCleanup(env.stop)
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.limit = Path(directory.name, "limit.pdf")
+        self.large = Path(directory.name, "large.pdf")
+        for path, size in [(self.limit, 50_000_000), (self.large, 50_000_001)]:
+            with path.open("wb") as file:
+                file.truncate(size)
+
+    def test_python(self):
+        client = Compose.from_env()
+        self.assertEqual(client.find_run("recover")["id"], "recovered")
+        for key, status, code in [("absent", 404, "not_found"), ("redirect", 302, "http_error")]:
+            with self.subTest(key=key):
+                with self.assertRaises(ComposeError) as caught:
+                    client.get_run(key)
+                self.assertEqual((caught.exception.status, caught.exception.code), (status, code))
+        self.assertEqual(client.upload(self.limit), "stored")
+        with self.assertRaisesRegex(ValueError, "50 MB"):
+            client.upload(self.large)
+
+    def test_node(self):
+        subprocess.run(["node", ROOT / "tests/check-client.mjs", self.limit, self.large], check=True)

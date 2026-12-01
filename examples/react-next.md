@@ -1,6 +1,6 @@
 # Start a workflow from React
 
-This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and configure the four server environment variables in the quickstart. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
+This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and set `AXIOM_API_URL`, `AXIOM_API_KEY`, `AXIOM_GRANT_ID` and `AXIOM_WORKFLOW_KEY` on the server. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
 
 `app/run/actions.ts`
 
@@ -15,8 +15,7 @@ export async function submitTopic(topic: string, submissionId: string) {
   const user = await requireWorkflowRunner();
   if (typeof topic !== "string" || !topic.trim() || topic.length > 500) throw new Error("Enter a topic of 1–500 characters.");
   if (!/^[0-9a-f-]{36}$/i.test(submissionId)) throw new Error("Invalid submission ID.");
-  const client = new Compose({ apiUrl: process.env.AXIOM_API_URL!, apiKey: process.env.AXIOM_API_KEY!,
-    grantId: process.env.AXIOM_GRANT_ID! });
+  const client = Compose.fromEnv();
   const requestId = createHash("sha256").update(JSON.stringify([user.id, submissionId, topic])).digest("hex");
   const run = await client.startWorkflow(process.env.AXIOM_WORKFLOW_KEY!, { topic }, requestId);
   return run.id;
@@ -35,7 +34,9 @@ export default function RunPage() {
   const requestId = useRef("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
-  return <form action={async form => {
+  return <form onSubmit={async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
     requestId.current ||= crypto.randomUUID();
     setPending(true);
     try {

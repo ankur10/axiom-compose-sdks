@@ -1,6 +1,9 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { buffer } from "node:stream/consumers";
 import { basename } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+
+const MAX_FILE_BYTES = 50_000_000;
 
 export class ComposeError extends Error {
   constructor(status, code, message) {
@@ -32,6 +35,12 @@ export class Compose {
     this.#headers = { Authorization: "Bearer " + apiKey, "X-Axiom-Grant": grantId };
   }
 
+  static fromEnv() {
+    const { AXIOM_API_URL, AXIOM_API_KEY, AXIOM_GRANT_ID } = process.env;
+    if (!AXIOM_API_URL) throw new Error("Set AXIOM_API_URL to the Compose API URL");
+    return new Compose({ apiUrl: AXIOM_API_URL, apiKey: AXIOM_API_KEY, grantId: AXIOM_GRANT_ID });
+  }
+
   async #request(path, body, headers, timeoutMs = 30000) {
     const response = await fetch(this.#base + path, {
       method: body === undefined ? "GET" : "POST", headers: { ...this.#headers, ...headers },
@@ -46,14 +55,24 @@ export class Compose {
   }
 
   async upload(filename) {
+    // end is inclusive, so one extra byte distinguishes an exact-limit file from a larger one.
+    const content = await buffer(createReadStream(filename, { end: MAX_FILE_BYTES }));
+    if (content.length > MAX_FILE_BYTES) throw new RangeError("A file is at most 50 MB (50,000,000 bytes).");
     const result = await this.#request("/files?" + new URLSearchParams({ filename: basename(filename) }),
-      await readFile(filename), { "Content-Type": "application/octet-stream" });
+      content, { "Content-Type": "application/octet-stream" });
     return result.source;
   }
 
-  #start(collection, key, inputs, requestId) {
+  async #start(collection, key, inputs, requestId) {
     if (!requestId || requestId.length > 200) throw new Error("Provide an idempotency key of 1 to 200 characters");
-    return this.#request(`/${collection}/${segment(key)}/runs`, JSON.stringify({ input: inputs }),
+    const body = JSON.stringify({ input: inputs }, (field, value) => {
+      if ((typeof value === "number" && !Number.isFinite(value)) ||
+          ["undefined", "function", "symbol"].includes(typeof value)) {
+        throw new TypeError(`Input field "${field}" must contain a JSON value`);
+      }
+      return value;
+    });
+    return this.#request(`/${collection}/${segment(key)}/runs`, body,
       { "Content-Type": "application/json", "Idempotency-Key": requestId });
   }
 
