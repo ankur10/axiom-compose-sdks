@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="Recovering a run: if you have the run ID, call get_run or wait. If the submission timed out before you got one, call find_run with the request ID: a run comes back, so wait on it; a 404 means nothing was committed, so retry with the same request ID and input. To repeat a finished job, use a new request ID.">
+<style>
+  .q { font: 600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #0b0f14; }
+  .p { font: 400 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #3d4450; }
+  .c { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #143aa8; }
+  .y { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.8px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow { stroke-dasharray: 4 6; animation: flow 1.2s linear infinite; }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  }
+  @keyframes flow { to { stroke-dashoffset: -20; } }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+</style>
+<rect width="1200" height="430" rx="16" fill="#ffffff"/>
+<rect x="420" y="30" width="360" height="66" rx="10" fill="#faf8f3" stroke="#ddd8cc" stroke-width="1.25"/><text x="438" y="58" class="q">Did you get a run ID back?</text><text x="438" y="82" class="p">After start_agent or start_workflow</text>
+<path d="M 600 96 V 120 H 210 V 150" fill="none" stroke="#1f6b45" stroke-width="1.75" class="flow"/><path d="M204 141 L210 150 L216 141" fill="none" stroke="#1f6b45" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><text x="360" y="114" class="y" fill="#1f6b45">YES</text>
+<path d="M 600 96 V 150" fill="none" stroke="#7a4c08" stroke-width="1.75" class="flow"/><path d="M594 141 L600 150 L606 141" fill="none" stroke="#7a4c08" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><text x="612" y="130" class="y" fill="#7a4c08">NO, IT TIMED OUT</text>
+<rect x="40" y="152" width="340" height="92" rx="10" fill="#eaf5ef" stroke="#1f6b45" stroke-width="1.25"/><text x="58" y="180" class="c">wait(run_id)</text><text x="58" y="204" class="p">Resume waiting any time.</text><text x="58" y="223" class="p">get_run(run_id) reads the status now.</text>
+<rect x="420" y="152" width="360" height="92" rx="10" fill="#eef2fd" stroke="#1b4cd6" stroke-width="1.25"/><text x="438" y="180" class="c">find_run(request_id)</text><text x="438" y="204" class="p">Same grant as the original call.</text><text x="438" y="223" class="p">Looks for the committed submission.</text>
+<path d="M 600 244 V 268 H 210 V 300" fill="none" stroke="#1f6b45" stroke-width="1.75" class="flow"/><path d="M204 291 L210 300 L216 291" fill="none" stroke="#1f6b45" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="262" class="y" fill="#1f6b45">RUN FOUND</text>
+<path d="M 600 244 V 300" fill="none" stroke="#7a4c08" stroke-width="1.75" class="flow"/><path d="M594 291 L600 300 L606 291" fill="none" stroke="#7a4c08" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><text x="612" y="282" class="y" fill="#7a4c08">HTTP 404</text>
+<rect x="40" y="302" width="340" height="92" rx="10" fill="#eaf5ef" stroke="#1f6b45" stroke-width="1.25"/><text x="58" y="330" class="c">wait(run.id)</text><text x="58" y="354" class="p">It was submitted after all.</text><text x="58" y="373" class="p">Carry on as if nothing happened.</text>
+<rect x="420" y="302" width="360" height="92" rx="10" fill="#fcf4e4" stroke="#7a4c08" stroke-width="1.25"/><text x="438" y="330" class="q">Retry the same call</text><text x="438" y="354" class="p">Same request ID, same input.</text><text x="438" y="373" class="p">It can only ever start one run.</text>
+<rect x="820" y="152" width="340" height="92" rx="10" fill="#faf8f3" stroke="#ddd8cc" stroke-width="1.25"/><text x="838" y="180" class="q">Repeat a finished job?</text><text x="838" y="204" class="p">Use a new request ID. Reusing one with</text><text x="838" y="223" class="p">other input returns HTTP 409.</text>
+</svg>
