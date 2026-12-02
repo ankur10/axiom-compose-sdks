@@ -4,14 +4,18 @@ Start a published agent or workflow from a backend, upload a document as run inp
 
 ## Installation
 
-Install the preview in your application's virtual environment or Node project. Pin a full commit SHA in place of the branch name for a reproducible build.
+Install directly from the public GitHub repository’s `main` branch. For a reproducible build, replace `main` with a full commit SHA.
+
+**Python** — run in your application’s virtual environment.
 
 ```sh
-python -m pip install 'git+https://github.com/ankur10/axiom-compose-sdks.git@codex/public-sdks#subdirectory=python'
+python -m pip install 'git+https://github.com/ankur10/axiom-compose-sdks.git@main#subdirectory=python'
 ```
 
+**Node.js and TypeScript** — run in your application’s project directory.
+
 ```sh
-npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#codex/public-sdks'
+npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#main'
 ```
 
 For a local SDK checkout, use `python -m pip install /path/to/axiom-compose-sdks/python` or `npm install /path/to/axiom-compose-sdks`.
