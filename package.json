@@ -1,0 +1,9 @@
+{
+  "name": "axiom-compose-sdk",
+  "version": "0.1.0",
+  "description": "Server-side JavaScript and TypeScript client for Axiom Compose runs",
+  "type": "module",
+  "exports": { ".": { "types": "./node/index.d.ts", "import": "./node/index.js" } },
+  "files": ["node/index.js", "node/index.d.ts"],
+  "engines": { "node": ">=20" }
+}
