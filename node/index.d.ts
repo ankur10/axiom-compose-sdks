@@ -10,7 +10,8 @@ export class ComposeError extends Error {
   readonly code: string;
 }
 export class Compose {
-  /** `grantId` picks one of the key's grants; leave it out when the key has one. */
+  /** A key belongs to one workspace and stage, so `apiUrl` and `apiKey` are all it needs. `grantId` is accepted for
+   * older code and otherwise unused. */
   constructor(options: { apiUrl: string; apiKey: string; grantId?: string });
   static fromEnv(): Compose;
   upload(filename: string): Promise<string>;

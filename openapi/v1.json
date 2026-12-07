@@ -50,16 +50,6 @@
               ],
               "title": "Idempotency-Key"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "requestBody": {
@@ -141,16 +131,6 @@
               ],
               "title": "Idempotency-Key"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "requestBody": {
@@ -215,16 +195,6 @@
               "default": "",
               "title": "Filename"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "responses": {
@@ -279,16 +249,6 @@
               "type": "string",
               "title": "Key"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "responses": {
@@ -332,16 +292,6 @@
               "type": "string",
               "title": "Key"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "responses": {
@@ -396,16 +346,6 @@
               "default": false,
               "title": "Steps"
             }
-          },
-          {
-            "in": "header",
-            "name": "X-Axiom-Grant",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The workspace grant selected for this key."
           }
         ],
         "responses": {

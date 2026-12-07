@@ -34,7 +34,7 @@ key's grant, with its trail kept.
 from uuid import uuid4
 from axiom_compose import Compose
 
-client = Compose.from_env()                      # AXIOM_API_URL, AXIOM_API_KEY (+ AXIOM_GRANT_ID if needed)
+client = Compose.from_env()                      # AXIOM_API_URL, AXIOM_API_KEY
 run = client.start_agent("summarise_call", {"topic": "Quarterly results"},
                          idempotency_key=str(uuid4()))
 result = client.wait(run["id"])                  # SUCCEEDED, FAILED or CANCELLED
@@ -83,9 +83,9 @@ From a local checkout, use `python -m pip install /path/to/axiom-compose-sdks/py
 1. **Connect.** Open the item's **Integration** tab in Compose and pick a key with the **runs** scope for the
    workspace and stage you want. Dev runs the latest published version; Stage and Production run the version
    deployed there.
-2. **Configure.** Choose **Python SDK** or **Node.js SDK** and set the stage's secret named in the tab, for example
-   `AXIOM_DEV_TOKEN`, in your backend's environment.
-3. **Run.** Copy the example: the tab fills in the API URL, grant ID, item key and input. Save Node examples as
+2. **Configure.** Choose **Python SDK** or **Node.js SDK** and set `AXIOM_API_KEY` to your key's secret in your
+   backend's environment. A key belongs to one workspace and stage, so the secret alone says where runs go.
+3. **Run.** Copy the example: the tab fills in the API URL, item key and input. Save Node examples as
    `.mjs`. It prints a request ID before submitting, then the run ID and the finished output.
 
 `Compose.from_env()` reads three variables:
@@ -94,7 +94,6 @@ From a local checkout, use `python -m pip install /path/to/axiom-compose-sdks/py
 | --- | --- |
 | `AXIOM_API_URL` | The API base URL shown in Integration, including `/api/v1` when using the web gateway |
 | `AXIOM_API_KEY` | The secret for your selected key |
-| `AXIOM_GRANT_ID` | Optional. Leave it unset when the key has one grant. When the key holds several (for example Dev and Production, or two workspaces), set it to the grant ID in the copied example to pick one; without it the API answers HTTP 400 `grant_required`. |
 
 ### Try the standalone examples
 

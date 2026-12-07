@@ -42,8 +42,8 @@ def _segment(value: str) -> str:
 
 class Compose:
     def __init__(self, *, api_url: str, api_key: str, grant_id: str | None = None):
-        """`grant_id` picks one of the key's grants (a workspace and stage). Leave it out when the key has one grant;
-        a key with several answers HTTP 400 `grant_required` until one is named."""
+        """A key belongs to one workspace and stage, so the API URL and key are all it needs. `grant_id` is accepted
+        for older code that passes one."""
         url = urlsplit(api_url)
         local = url.hostname in ("localhost", "127.0.0.1", "::1")
         if (not url.hostname or url.username is not None or url.query or url.fragment

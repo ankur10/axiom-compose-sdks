@@ -32,8 +32,7 @@ export class Compose {
     }
     if (!apiKey) throw new Error("An API key is required");
     this.#base = url.href.replace(/\/+$/, "");
-    // grantId picks one of the key's grants (a workspace and stage). Leave it out when the key has one grant; a key
-    // with several answers HTTP 400 grant_required until one is named.
+    // A key belongs to one workspace and stage, so the URL and key are all it needs. grantId is accepted for older code.
     this.#headers = { Authorization: "Bearer " + apiKey, ...(grantId ? { "X-Axiom-Grant": grantId } : {}) };
   }
 
