@@ -98,7 +98,10 @@ class Compose:
         return self._request("/runs/" + _segment(run_id))
 
     def find_run(self, idempotency_key: str) -> Run:
-        return self._request("/runs/by-idempotency-key/" + _segment(idempotency_key))
+        if not idempotency_key:
+            raise ValueError("Expected a non-empty idempotency key")
+        # A query parameter, not a path segment, so keys such as "invoice/123" or "." can be recovered too.
+        return self._request("/runs/by-idempotency-key?" + urlencode({"key": idempotency_key}))
 
     def wait(self, run_id: str, *, timeout: float = 300) -> Run:
         """Return the terminal run, including failed or cancelled runs."""

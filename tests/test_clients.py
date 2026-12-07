@@ -37,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(302)
             self.send_header("Location", "/unexpected")
             self.end_headers()
-        elif self.path == "/v1/runs/by-idempotency-key/recover":
+        elif self.path == "/v1/runs/by-idempotency-key?key=invoice%2F123":
             self.reply(200, {"id": "recovered"})
         else:
             self.reply(404, {"detail": {"code": "not_found", "message": "Unknown run"}})
@@ -74,7 +74,7 @@ class Clients(unittest.TestCase):
 
     def test_python(self):
         client = Compose.from_env()
-        self.assertEqual(client.find_run("recover")["id"], "recovered")
+        self.assertEqual(client.find_run("invoice/123")["id"], "recovered")
         for key, status, code in [("absent", 404, "not_found"), ("redirect", 302, "http_error")]:
             with self.subTest(key=key):
                 with self.assertRaises(ComposeError) as caught:

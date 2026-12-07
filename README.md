@@ -132,8 +132,8 @@ That shape is for a string field named `source`. For a file field named `report`
   <img src="assets/recovery-light.svg" alt="If you have the run ID, call get_run or wait. If the submission timed out before you got one, call find_run with the request ID: a run comes back, so wait on it; a 404 means nothing was committed, so retry with the same request ID and input. To repeat a finished job, use a new request ID." width="100%">
 </picture>
 
-Use UUIDs for request IDs so they work in both the submission header and the recovery URL. For the standalone
-programs, set `AXIOM_REQUEST_ID` to the printed request ID before retrying.
+`find_run` / `findRun` send the request ID as a query parameter, so any ID the submission accepted can be recovered.
+UUIDs are still a good choice for request IDs. For the standalone programs, set `AXIOM_REQUEST_ID` to the printed request ID before retrying.
 
 <details>
 <summary><strong>Every case, in detail</strong></summary>

@@ -41,6 +41,7 @@
               "anyOf": [
                 {
                   "type": "string",
+                  "minLength": 1,
                   "maxLength": 200
                 },
                 {
@@ -131,6 +132,7 @@
               "anyOf": [
                 {
                   "type": "string",
+                  "minLength": 1,
                   "maxLength": 200
                 },
                 {
@@ -260,13 +262,66 @@
         }
       }
     },
+    "/v1/runs/by-idempotency-key": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "Find Run",
+        "description": "Lookup only: recover this token's committed submission without dispatching work. The key is a query parameter, so\nany key a submission accepts can be recovered, including ones with `/` or that are `.`.",
+        "operationId": "find_run_v1_runs_by_idempotency_key_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Axiom-Grant",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The workspace grant selected for this key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/runs/by-idempotency-key/{key}": {
       "get": {
         "tags": [
           "api"
         ],
         "summary": "Recover Run",
-        "description": "Lookup only: recover this token's committed submission without dispatching work.",
+        "description": "Lookup only, by a key that fits in one path segment. `GET /v1/runs/by-idempotency-key?key=` takes every key.",
         "operationId": "recover_run_v1_runs_by_idempotency_key__key__get",
         "parameters": [
           {

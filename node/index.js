@@ -79,7 +79,11 @@ export class Compose {
   startAgent(key, inputs, idempotencyKey) { return this.#start("agents", key, inputs, idempotencyKey); }
   startWorkflow(key, inputs, idempotencyKey) { return this.#start("workflows", key, inputs, idempotencyKey); }
   getRun(runId) { return this.#request("/runs/" + segment(runId)); }
-  findRun(idempotencyKey) { return this.#request("/runs/by-idempotency-key/" + segment(idempotencyKey)); }
+  findRun(idempotencyKey) {
+    if (!idempotencyKey) throw new Error("Expected a non-empty idempotency key");
+    // A query parameter, not a path segment, so keys such as "invoice/123" or "." can be recovered too.
+    return this.#request("/runs/by-idempotency-key?" + new URLSearchParams({ key: idempotencyKey }));
+  }
 
   async wait(runId, { timeoutMs = 300000 } = {}) {
     const path = "/runs/" + segment(runId);
