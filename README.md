@@ -34,7 +34,7 @@ key's grant, with its trail kept.
 from uuid import uuid4
 from axiom_compose import Compose
 
-client = Compose.from_env()                      # AXIOM_API_URL, AXIOM_API_KEY, AXIOM_GRANT_ID
+client = Compose.from_env()                      # AXIOM_API_URL, AXIOM_API_KEY (+ AXIOM_GRANT_ID if needed)
 run = client.start_agent("summarise_call", {"topic": "Quarterly results"},
                          idempotency_key=str(uuid4()))
 result = client.wait(run["id"])                  # SUCCEEDED, FAILED or CANCELLED
@@ -94,7 +94,7 @@ From a local checkout, use `python -m pip install /path/to/axiom-compose-sdks/py
 | --- | --- |
 | `AXIOM_API_URL` | The API base URL shown in Integration, including `/api/v1` when using the web gateway |
 | `AXIOM_API_KEY` | The secret for your selected key |
-| `AXIOM_GRANT_ID` | The grant ID in the copied example |
+| `AXIOM_GRANT_ID` | Optional. Leave it unset when the key has one grant. When the key holds several (for example Dev and Production, or two workspaces), set it to the grant ID in the copied example to pick one; without it the API answers HTTP 400 `grant_required`. |
 
 ### Try the standalone examples
 

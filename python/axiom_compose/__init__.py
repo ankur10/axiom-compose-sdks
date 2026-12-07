@@ -1,6 +1,7 @@
 """A server-side client for the Axiom Compose run API."""
 import json
 import os
+import platform
 import time
 from pathlib import Path
 from typing import Any, Literal, TypedDict
@@ -10,6 +11,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 MAX_FILE_BYTES = 50_000_000
+# urllib's default User-Agent (Python-urllib/3.x) is refused as a bot by the hosted API's edge, so the SDK names itself.
+USER_AGENT = f"axiom-compose-sdk-python/0.1.0 (Python {platform.python_version()})"
 
 
 class Run(TypedDict):
@@ -38,23 +41,27 @@ def _segment(value: str) -> str:
 
 
 class Compose:
-    def __init__(self, *, api_url: str, api_key: str, grant_id: str):
+    def __init__(self, *, api_url: str, api_key: str, grant_id: str | None = None):
+        """`grant_id` picks one of the key's grants (a workspace and stage). Leave it out when the key has one grant;
+        a key with several answers HTTP 400 `grant_required` until one is named."""
         url = urlsplit(api_url)
         local = url.hostname in ("localhost", "127.0.0.1", "::1")
         if (not url.hostname or url.username is not None or url.query or url.fragment
                 or not (url.scheme == "https" or local and url.scheme == "http")):
             raise ValueError("Use an HTTPS API URL, or HTTP on loopback for local development")
-        if not api_key or not grant_id:
-            raise ValueError("API key and grant ID are required")
+        if not api_key:
+            raise ValueError("An API key is required")
         self._base = api_url.rstrip("/")
-        self._headers = {"Authorization": f"Bearer {api_key}", "X-Axiom-Grant": grant_id}
+        self._headers = {"Authorization": f"Bearer {api_key}", "User-Agent": USER_AGENT}
+        if grant_id:
+            self._headers["X-Axiom-Grant"] = grant_id
         self._opener = build_opener(_NoRedirect())
 
     @classmethod
     def from_env(cls) -> "Compose":
-        """Use the API URL, key and grant configured for this server process."""
+        """Use the API URL and key configured for this server process, and AXIOM_GRANT_ID when it is set."""
         return cls(api_url=os.environ["AXIOM_API_URL"], api_key=os.environ["AXIOM_API_KEY"],
-                   grant_id=os.environ["AXIOM_GRANT_ID"])
+                   grant_id=os.environ.get("AXIOM_GRANT_ID") or None)
 
     def _request(self, path: str, body: bytes | None = None, headers: dict | None = None,
                  timeout: float = 30) -> Any:

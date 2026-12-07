@@ -1,6 +1,6 @@
 # Start a workflow from React
 
-This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and set `AXIOM_API_URL`, `AXIOM_API_KEY`, `AXIOM_GRANT_ID` and `AXIOM_WORKFLOW_KEY` on the server. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
+This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and set `AXIOM_API_URL`, `AXIOM_API_KEY` and `AXIOM_WORKFLOW_KEY` on the server, and `AXIOM_GRANT_ID` too if the key holds more than one grant. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
 
 `app/run/actions.ts`
 

@@ -25,7 +25,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(body).encode())
 
     def authenticated(self):
-        if self.headers.get("Authorization") == "Bearer fixture" and self.headers.get("X-Axiom-Grant") == "grant":
+        # The hosted API's edge refuses urllib's default User-Agent as a bot, so the SDKs must never send it.
+        # Like the API: the fixture key has one grant, so naming it is optional, but a grant it doesn't have is refused.
+        if (self.headers.get("Authorization") == "Bearer fixture" and self.headers.get("X-Axiom-Grant") in (None, "grant")
+                and not self.headers.get("User-Agent", "").startswith("Python-urllib")):
             return True
         self.send_error(401)
         return False
@@ -75,6 +78,13 @@ class Clients(unittest.TestCase):
     def test_python(self):
         client = Compose.from_env()
         self.assertEqual(client.find_run("invoice/123")["id"], "recovered")
+        url = os.environ["AXIOM_API_URL"]
+        self.assertEqual(Compose(api_url=url, api_key="fixture").find_run("invoice/123")["id"], "recovered")
+        with patch.dict(os.environ, AXIOM_GRANT_ID=""):
+            self.assertEqual(Compose.from_env().find_run("invoice/123")["id"], "recovered")
+        with self.assertRaises(ComposeError) as caught:
+            Compose(api_url=url, api_key="fixture", grant_id="another").find_run("invoice/123")
+        self.assertEqual(caught.exception.status, 401)
         for key, status, code in [("absent", 404, "not_found"), ("redirect", 302, "http_error")]:
             with self.subTest(key=key):
                 with self.assertRaises(ComposeError) as caught:

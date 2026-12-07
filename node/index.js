@@ -30,15 +30,17 @@ export class Compose {
         !(url.protocol === "https:" || local && url.protocol === "http:")) {
       throw new Error("Use an HTTPS API URL, or HTTP on loopback for local development");
     }
-    if (!apiKey || !grantId) throw new Error("API key and grant ID are required");
+    if (!apiKey) throw new Error("An API key is required");
     this.#base = url.href.replace(/\/+$/, "");
-    this.#headers = { Authorization: "Bearer " + apiKey, "X-Axiom-Grant": grantId };
+    // grantId picks one of the key's grants (a workspace and stage). Leave it out when the key has one grant; a key
+    // with several answers HTTP 400 grant_required until one is named.
+    this.#headers = { Authorization: "Bearer " + apiKey, ...(grantId ? { "X-Axiom-Grant": grantId } : {}) };
   }
 
   static fromEnv() {
     const { AXIOM_API_URL, AXIOM_API_KEY, AXIOM_GRANT_ID } = process.env;
     if (!AXIOM_API_URL) throw new Error("Set AXIOM_API_URL to the Compose API URL");
-    return new Compose({ apiUrl: AXIOM_API_URL, apiKey: AXIOM_API_KEY, grantId: AXIOM_GRANT_ID });
+    return new Compose({ apiUrl: AXIOM_API_URL, apiKey: AXIOM_API_KEY, grantId: AXIOM_GRANT_ID || undefined });
   }
 
   async #request(path, body, headers, timeoutMs = 30000) {

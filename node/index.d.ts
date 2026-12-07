@@ -10,7 +10,8 @@ export class ComposeError extends Error {
   readonly code: string;
 }
 export class Compose {
-  constructor(options: { apiUrl: string; apiKey: string; grantId: string });
+  /** `grantId` picks one of the key's grants; leave it out when the key has one. */
+  constructor(options: { apiUrl: string; apiKey: string; grantId?: string });
   static fromEnv(): Compose;
   upload(filename: string): Promise<string>;
   startAgent(key: string, inputs: Record<string, unknown>, idempotencyKey: string): Promise<Run>;
