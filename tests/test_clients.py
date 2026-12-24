@@ -80,6 +80,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         params = dict(parse_qsl(url.query, keep_blank_values=True))
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        if self.headers.get_all("X-Axiom-Stage") != ["stage"]: return self.reply(422, {})
         key = self.headers.get("Idempotency-Key")
         uploading = self.headers.get("Content-Type") == "application/octet-stream"
         self.server.calls.append((self.command, url.path, params, key, list(body) if uploading else json.loads(body) if body else None))
@@ -105,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(("/v2/agents", "/v2/workflows", "/v2/draft-tests/", "/v2/changes/")) or name == "effects":
             kind = "workflow" if "/workflows" in path else "agent"
             change = dict(change_id=OP, request_id=key or SOURCE, actor=RUN, connection_id=OP, workspace_id=COMPANY,
-                          key="welcome", kind=kind, stage="dev", action="draft.test", at="2026-12-24T00:00:00Z",
+                          key="welcome", kind=kind, stage="stage", action="draft.test", at="2026-12-24T00:00:00Z",
                           test_id=RUN, mock=True, release_hash="a"*64)
             if key: return self.reply(200, change)
             if "/draft-tests/" in path: return self.reply(200, dict(test=change,status="succeeded",error=None,output={}))
@@ -278,7 +279,8 @@ class Clients(unittest.TestCase):
             try:
                 with patch.dict(os.environ, AXIOM_API_URL=f"http://127.0.0.1:{server.server_port}/api/v2", AXIOM_API_KEY="fixture",
                                 AXIOM_GRANT_ID="must-not-send"):
-                    c = Compose.from_env()
+                    c = Compose.from_env(stage="stage")
+                    with self.assertRaises(ValueError): Compose.from_env(stage="Stage")
                     with self.assertRaises(ValueError): c.runs.start(BODY, request_id="")
                     with self.assertRaises(ValueError): c.data.read("file", "..", "content")
                     self.assertFalse(server.calls)

@@ -73,7 +73,8 @@ async function wait(read, field, { timeoutMs = 300000 } = {}) {
 }
 
 export class Compose {
-  constructor({ apiUrl, apiKey }) {
+  constructor({ apiUrl, apiKey, stage }) {
+    if (stage !== undefined && !["dev", "stage", "production"].includes(stage)) throw new TypeError("Invalid application stage.");
     const url = new URL(apiUrl);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     const base = url.href.replace(/\/+$/, "");
@@ -85,7 +86,8 @@ export class Compose {
     async function request(path, { params, body, requestId, binary, method, expected, timeout = 30000 } = {}) {
       const target = new URL(base + path);
       for (const [k, v] of Object.entries(params ?? {})) if (v != null) target.searchParams.set(k, v);
-      const headers = { Authorization: "Bearer " + apiKey, "User-Agent": "axiom-compose-sdk-node/2.0.0" };
+      const headers = { Authorization: "Bearer " + apiKey, "User-Agent": "axiom-compose-sdk-node/2.1.0" };
+      if (stage !== undefined) headers["X-Axiom-Stage"] = stage;
       if (requestId) headers["Idempotency-Key"] = requestId;
       const uploading = body instanceof Uint8Array;
       if (body !== undefined) headers["Content-Type"] = uploading ? "application/octet-stream" : "application/json";
@@ -112,6 +114,8 @@ export class Compose {
         throw error;
       }
       if (!data || typeof data !== "object" || Array.isArray(data))
+        throw new ComposeError(response.status, { code: "invalid_response" });
+      if (stage && (path === "/identity" || Object.hasOwn(data, "stage")) && data.stage !== stage)
         throw new ComposeError(response.status, { code: "invalid_response" });
       if (expected) {
         if (requestId) expected.request_id = requestId;
@@ -227,7 +231,7 @@ export class Compose {
     };
   }
 
-  static fromEnv() {
-    return new Compose({ apiUrl: process.env.AXIOM_API_URL, apiKey: process.env.AXIOM_API_KEY });
+  static fromEnv({ stage } = {}) {
+    return new Compose({ apiUrl: process.env.AXIOM_API_URL, apiKey: process.env.AXIOM_API_KEY, stage });
   }
 }

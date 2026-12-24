@@ -1,6 +1,9 @@
 import { Compose, type Receipt, type Submission, type Prices, type Preparation } from "axiom-compose-sdk";
 
 export async function check(client: Compose, company: string, body: Submission, requestId: string) {
+  Compose.fromEnv({ stage: "dev" });
+  // @ts-expect-error Only canonical stage names are accepted.
+  Compose.fromEnv({ stage: "staging" });
   const draft = await client.agents.get("welcome");
   const saved = await client.agents.update(draft.key, { revision: draft.revision, description: "Edited" }, requestId);
   await client.changes.recover(saved.request_id);

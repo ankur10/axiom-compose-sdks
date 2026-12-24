@@ -5,7 +5,8 @@ import { Compose, ComposeError } from "axiom-compose-sdk";
 const [request, run, company, op, source, body, views] = JSON.parse(readFileSync(0, "utf8"));
 for (const apiUrl of ["http://example.org/v2", "https://a:b@example.org/v2", "https://example.org/v1", "https://example.org/v2?a=1"])
   assert.throws(() => new Compose({ apiUrl, apiKey: "fixture" }));
-const c = Compose.fromEnv();
+assert.throws(() => Compose.fromEnv({ stage: "Stage" }), TypeError);
+const c = process.argv.includes("--faults") ? Compose.fromEnv() : Compose.fromEnv({ stage: "stage" });
 if (process.argv.includes("--faults")) {
   await assert.rejects(c.runs.outputs(run), RangeError);
   await assert.rejects(c.runs.start({ ...body, input: { rows: [{ id: 2 ** 53 }] } }, request), RangeError);

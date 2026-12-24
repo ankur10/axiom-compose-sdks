@@ -19,7 +19,7 @@ SUMMARY = {**SUBJECT, "name": "Entry totals", "purpose": "Total entries", "categ
 SCHEMA = {**SUMMARY, "description": "Totals the supplied entries.", "examples": [], "use_when": [], "avoid_when": [], **ENTRIES,
           "limitations": [], "dependencies": [], "timeout_seconds": 30, "billing": "compute", "documentation_gaps": []}
 ACCESS = {"kind": "module", "id": SUBJECT["key"], "operations": {"run.start": {"decision": "allowed"}}}
-IDENTITY = {"reviewed_calculations": False, "file_upload": True, "connection_id": REQUEST, "name": "Example", "principal_type": "service", "principal_id": RUN, "client_id": SOURCE,
+IDENTITY = {"grant_id": OP, "available_stages": ["dev", "stage"], "reviewed_calculations": False, "file_upload": True, "connection_id": REQUEST, "name": "Example", "principal_type": "service", "principal_id": RUN, "client_id": SOURCE,
             "client_name": "Example", "workspace_id": WORKSPACE, "workspace_name": "Fixtures", "stage": "stage",
             "profile": "operator", "discovery": ["module", "data"], "expires_at": "2030-01-01T00:00:00Z", "operations": {}}
 PREPARATION = {"company": COMPANY, "tracked": True, "collection": {"state": "succeeded", "operation_id": OP},

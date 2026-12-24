@@ -8,7 +8,8 @@ from axiom_compose import Compose, ComposeError
 
 def rehearse(options):
     url = f"http://127.0.0.1:{int(options['port'])}/v2"
-    clients = {label: Compose(api_url=url, api_key=key) for label,key in options["keys"].items()}
+    clients = {label: Compose(api_url=url, api_key=key, stage=label if label in ("stage","production") else "dev")
+               for label,key in options["keys"].items()}
 
     def write(role, operation, *args):
         request_id = str(uuid.uuid4())

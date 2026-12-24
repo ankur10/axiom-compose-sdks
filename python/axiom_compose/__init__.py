@@ -9,7 +9,7 @@ import uuid
 from collections.abc import Iterator
 from concurrent.futures import Future
 from threading import Thread
-from typing import Any
+from typing import Any, Literal
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -265,7 +265,9 @@ class DraftTests(_Resource):
 
 
 class Compose:
-    def __init__(self, *, api_url: str, api_key: str):
+    def __init__(self, *, api_url: str, api_key: str, stage: Literal["dev", "stage", "production"] | None = None):
+        if stage is not None and stage not in ("dev", "stage", "production"):
+            raise ValueError("Invalid application stage.")
         url = urlsplit(api_url)
         local = url.hostname in ("localhost", "127.0.0.1", "::1")
         if (not url.hostname or url.username is not None or url.query or url.fragment or "\\" in api_url
@@ -273,7 +275,8 @@ class Compose:
             raise ValueError("Expected an HTTPS v2 base URL, or HTTP on loopback")
         if not api_key or any(c.isspace() for c in api_key): raise ValueError("Expected an application credential")
         self._base = api_url.rstrip("/")
-        self._headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "axiom-compose-sdk-python/2.0.0"}
+        self._headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "axiom-compose-sdk-python/2.1.0"}
+        if stage is not None: self._headers["X-Axiom-Stage"] = stage
         self._opener = build_opener(_NoRedirect())
         self.agents = Lifecycle(self, "agent")
         self.workflows = Lifecycle(self, "workflow")
@@ -287,8 +290,8 @@ class Compose:
         self.data = Data(self)
 
     @classmethod
-    def from_env(cls) -> "Compose":
-        return cls(api_url=os.environ["AXIOM_API_URL"], api_key=os.environ["AXIOM_API_KEY"])
+    def from_env(cls, *, stage: Literal["dev", "stage", "production"] | None = None) -> "Compose":
+        return cls(api_url=os.environ["AXIOM_API_URL"], api_key=os.environ["AXIOM_API_KEY"], stage=stage)
 
     def _request(self, path: str, *, params=None, body=None, request_id=None, deadline=None, binary=None, method=None, expected=None) -> Any:
         query = urlencode({k: str(v).lower() if isinstance(v, bool) else v for k, v in (params or {}).items() if v is not None})
@@ -317,6 +320,9 @@ class Compose:
                 except ValueError:
                     raise ComposeError(response.status, {"code": "invalid_response"}) from None
                 if not isinstance(data, dict): raise ComposeError(response.status, {"code": "invalid_response"})
+                stage = headers.get("X-Axiom-Stage")
+                if stage and (path == "/identity" or "stage" in data) and data.get("stage") != stage:
+                    raise ComposeError(response.status, {"code": "invalid_response"})
                 if expected is not None:
                     if request_id: expected["request_id"] = request_id
                     if any(data.get(k) != v for k, v in expected.items()):

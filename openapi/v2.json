@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Axiom Compose Platform API",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "servers": [
     {
@@ -21,6 +21,36 @@
         "summary": "Identity",
         "description": "Effective action ceilings. Check the specific resource before use.",
         "operationId": "getIdentity",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -33,35 +63,34 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -70,11 +99,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -84,41 +112,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Unauthorized"
           },
           "403": {
-            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -127,11 +156,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -141,41 +169,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Forbidden"
           },
           "404": {
-            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -184,11 +213,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -198,41 +226,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Not Found"
           },
           "409": {
-            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -241,11 +270,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -255,41 +283,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Conflict"
           },
           "413": {
-            "description": "Request Entity Too Large",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -298,11 +327,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -312,41 +340,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Request Entity Too Large"
           },
           "422": {
-            "description": "Unprocessable Entity",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -355,11 +384,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -369,41 +397,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Unprocessable Entity"
           },
           "500": {
-            "description": "Internal Server Error",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -412,11 +441,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -426,41 +454,42 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Internal Server Error"
           },
           "503": {
-            "description": "Service Unavailable",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "properties": {
                     "status": {
-                      "type": "integer",
-                      "title": "Status"
+                      "title": "Status",
+                      "type": "integer"
                     },
                     "code": {
-                      "type": "string",
-                      "title": "Code"
+                      "title": "Code",
+                      "type": "string"
                     },
                     "title": {
-                      "type": "string",
-                      "title": "Title"
+                      "title": "Title",
+                      "type": "string"
                     },
                     "request_id": {
-                      "type": "string",
                       "format": "uuid",
-                      "title": "Request Id"
+                      "title": "Request Id",
+                      "type": "string"
                     },
                     "retryable": {
-                      "type": "boolean",
-                      "title": "Retryable"
+                      "title": "Retryable",
+                      "type": "boolean"
                     },
                     "message": {
-                      "type": "string",
-                      "title": "Message"
+                      "title": "Message",
+                      "type": "string"
                     },
                     "errors": {
                       "items": {
@@ -469,11 +498,10 @@
                         },
                         "type": "object"
                       },
-                      "type": "array",
-                      "title": "Errors"
+                      "title": "Errors",
+                      "type": "array"
                     }
                   },
-                  "type": "object",
                   "required": [
                     "status",
                     "code",
@@ -483,17 +511,14 @@
                     "message",
                     "errors"
                   ],
-                  "title": "ApplicationError"
+                  "title": "ApplicationError",
+                  "type": "object"
                 }
               }
-            }
+            },
+            "description": "Service Unavailable"
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/v2/identity/access": {
@@ -546,6 +571,29 @@
               ],
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -1094,6 +1142,29 @@
               ],
               "title": "Cursor"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -1621,6 +1692,29 @@
               ],
               "title": "View"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -2129,6 +2223,29 @@
               "type": "string",
               "title": "Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -2624,6 +2741,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -3139,6 +3279,29 @@
               "format": "uuid",
               "title": "Request Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -3634,6 +3797,29 @@
               "format": "uuid",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -4129,6 +4315,29 @@
               "format": "uuid",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -4624,6 +4833,29 @@
               "format": "uuid",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -5130,6 +5362,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           },
           {
             "in": "header",
@@ -5653,6 +5908,29 @@
               "maxLength": 255,
               "title": "Filename"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -6203,6 +6481,29 @@
               "default": 25,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -6713,6 +7014,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -7206,6 +7530,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -7706,6 +8053,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -8279,6 +8649,29 @@
               "default": 100,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -8867,6 +9260,29 @@
               "default": 5000,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -9383,6 +9799,29 @@
               "default": 100,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -9952,6 +10391,29 @@
               "default": 20,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -10455,6 +10917,29 @@
               "format": "uuid",
               "title": "Document Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -11051,6 +11536,29 @@
               "default": 8,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -11544,6 +12052,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -12094,6 +12625,29 @@
               "title": "Peers"
             },
             "description": "A collection of companies to compare with; by default the company's peer group, or the watchlist's companies in its industry."
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -12620,6 +13174,29 @@
               "default": 50,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -13113,6 +13690,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -13622,6 +14222,29 @@
               "title": "Format"
             },
             "description": "An Excel workbook of live formulas, or one self-contained page whose assumptions the reader moves."
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -14139,6 +14762,29 @@
               ],
               "title": "Cutoff"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -14632,6 +15278,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -15189,6 +15858,29 @@
               "title": "Drivers"
             },
             "description": "JSON array of up to 60 driver overrides, each with key, year and numeric value."
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -15682,6 +16374,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -16175,6 +16890,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -16668,6 +17406,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -17161,6 +17922,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -17654,6 +18438,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -18147,6 +18954,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -18753,6 +19583,29 @@
               "title": "Limit"
             },
             "description": "Maximum matching answers to return."
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -19246,6 +20099,29 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -19751,6 +20627,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -20266,6 +21165,29 @@
               "format": "uuid",
               "title": "Request Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -20761,6 +21683,29 @@
               "format": "uuid",
               "title": "Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -21256,6 +22201,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -21770,6 +22738,29 @@
               "type": "string",
               "title": "Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -22272,6 +23263,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -22800,6 +23814,29 @@
               "default": 25,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -23302,6 +24339,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -23826,6 +24886,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -24350,6 +25433,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -24864,6 +25970,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -25379,6 +26508,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -25893,6 +27045,29 @@
               "type": "string",
               "title": "Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -26395,6 +27570,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -26923,6 +28121,29 @@
               "default": 25,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -27425,6 +28646,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -27949,6 +29193,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -28473,6 +29740,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -28987,6 +30277,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -29502,6 +30815,29 @@
               "format": "uuid",
               "title": "Test Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -29997,6 +31333,29 @@
               "format": "uuid",
               "title": "Request Id"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -30528,6 +31887,29 @@
               "default": 25,
               "title": "Limit"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "responses": {
@@ -31043,6 +32425,29 @@
               "format": "uuid",
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
         "requestBody": {
@@ -31551,6 +32956,23 @@
     "schemas": {
       "ApplicationIdentity": {
         "properties": {
+          "grant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Grant Id"
+          },
+          "available_stages": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "dev",
+                "stage",
+                "production"
+              ]
+            },
+            "type": "array",
+            "title": "Available Stages"
+          },
           "connection_id": {
             "type": "string",
             "format": "uuid",
@@ -31645,6 +33067,8 @@
         },
         "type": "object",
         "required": [
+          "grant_id",
+          "available_stages",
           "connection_id",
           "name",
           "principal_type",

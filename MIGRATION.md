@@ -1,10 +1,16 @@
-# SDK 2.0 migration guide
+# SDK 2.1 migration guide
 
-The previous public snapshot was 0.1.0. Both packages now target Platform API 2.0. Use Python 3.11+ for standard library TypedDict optional fields and Node.js 20+ for server fetch. Keep an existing client pinned while draining its work.
+## Updating from 2.0.0
+
+Existing single-stage applications keep their current SDK calls. A new shared key requires an API that supports stage selection and SDK 2.1 or later. Use [one client per environment](README.md#one-key-for-dev-and-stage). Verify `identity.get()` on each before work. Keep old clients pinned to their existing grant for in-flight requests. Never retry a write across stage boundaries.
+
+## Updating from 0.1.0
+
+Both packages now target Platform API 2.0. Use Python 3.11+ for standard library TypedDict optional fields and Node.js 20+ for server fetch. Keep an existing client pinned while draining its work.
 
 | Earlier interface | 2.0 replacement |
 |---|---|
-| `/api/v1`, scoped key, optional grant selector | `/api/v2`, one application credential per workspace and stage. Confirm identity and review individual grants. |
+| `/api/v1`, scoped key, optional grant selector | `/api/v2`, one application credential per workspace with one or two stage grants. Confirm identity and review individual grants. |
 | Data set names and aliases | Use `data.list(kind, …)`, then `data.get(kind, id)` and the saved view with the exact returned ID. Catalogue discovery alone grants no record access. |
 | `start_agent`, `start_workflow` and Node equivalents | Resolve and approve the release. Use `runs.start` with the saved submission and UUID. Modules use the same envelope. |
 | `find_run`, `findRun` and arbitrary strings | `runs.recover` with a canonical UUID. Run starts, market operations and browser approvals share the grant's UUID namespace. |

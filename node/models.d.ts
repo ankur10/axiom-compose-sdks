@@ -35,6 +35,8 @@ export interface AgentDefinition {
 }
 
 export interface ApplicationIdentity {
+    grant_id: string
+    available_stages: Array<"dev" | "stage" | "production">
     connection_id: string
     name: string
     principal_type: "personal" | "service"

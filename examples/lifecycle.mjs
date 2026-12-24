@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 const { port, keys, journal, definition, subjects } = JSON.parse(readFileSync(0, "utf8"));
 assert(Number.isInteger(port));
 const clients = Object.fromEntries(Object.entries(keys).map(([role, apiKey]) =>
-  [role, new Compose({ apiUrl: `http://127.0.0.1:${port}/v2`, apiKey })]));
+  [role, new Compose({ apiUrl: `http://127.0.0.1:${port}/v2`, apiKey, stage: ["stage", "production"].includes(role) ? role : "dev" })]));
 
 async function write(role, operation, ...args) {
   const id = randomUUID();

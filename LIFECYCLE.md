@@ -4,6 +4,8 @@ Use a trusted `/api/v2` gateway or direct `/v2` base. All steps use a bearer cre
 
 ## Configure authority
 
+For one shared key, choose Dev, select **Also configure Stage on this key** and configure the Dev profile. Preview access, then configure Stage independently. The two grants share one principal, workspace and expiration. Select `dev` or `stage` using `X-Axiom-Stage` on every request. Keep separate keys for different people or trust boundaries. Production always uses a separate key.
+
 In Settings → API tokens → Connect an application select Builder. Choose the workspace, identity and stage explicitly. Pick only the required actions. Preview and check the selected principal before issuing. Remove actions through Edit permissions or revoke the credential. Additions require explicit approval for an existing credential. Existing `draft.edit` flags cannot authorize these routes.
 
 | Connection | Selection |
@@ -43,4 +45,4 @@ Recover an uncertain write through `GET /changes/by-request/{request_id}` on the
 
 ## Examples
 
-The [Python](examples/lifecycle.py) and [Node.js](examples/lifecycle.mjs) examples show how to use separate author, reviewer and deployment connections. They require a loopback fixture that supplies test credentials and subject keys over standard input. Use the [discovery examples](README.md#read-only-discovery) for an initial read-only check.
+The [Python](examples/lifecycle.py) and [Node.js](examples/lifecycle.mjs) examples show how to share a key for Dev authoring and Stage deployment while keeping reviewer, viewer and Production credentials separate. They require a loopback fixture that supplies test credentials and subject keys over standard input. Use the [discovery examples](README.md#read-only-discovery) for an initial read-only check.

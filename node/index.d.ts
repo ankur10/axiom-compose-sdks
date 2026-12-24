@@ -34,8 +34,8 @@ export class Compose {
   readonly workflows: Lifecycle<M.CreateWorkflow, M.PatchWorkflow>;
   readonly changes: { recover(requestId: string): Promise<M.ChangeReceipt> };
   readonly draftTests: { get(testId: string): Promise<M.DraftResult>; wait(testId: string, options?: Wait): Promise<M.DraftResult> };
-  constructor(options: { apiUrl: string; apiKey: string });
-  static fromEnv(): Compose;
+  constructor(options: { apiUrl: string; apiKey: string; stage?: M.ApplicationIdentity["stage"] });
+  static fromEnv(options?: { stage?: M.ApplicationIdentity["stage"] }): Compose;
   readonly identity: {
     get(): Promise<M.ApplicationIdentity>;
     access(kind: M.Access["kind"], id?: string): Promise<M.Access>;

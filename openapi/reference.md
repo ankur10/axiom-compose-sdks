@@ -8,6 +8,7 @@ Generated from the reviewed [OpenAPI document](v2.json). Paths include the API v
 
 Effective action ceilings. Check the specific resource before use.
 
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `ApplicationIdentity`
 
 ## checkAccess
@@ -18,6 +19,7 @@ Explain one visible resource without checking worker availability or starting wo
 
 - query `kind` (required, "agent" | "workflow" | "module" | "market.company" | "bank.statement" | "file" | "collection" | "link")
 - query `id` (optional, string | null)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Access`
 
 ## listCapabilities
@@ -30,6 +32,7 @@ Search published contracts in this stage. Restart without a cursor on stale_curs
 - query `q` (optional, string)
 - query `limit` (optional, number)
 - query `cursor` (optional, string | null)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Page`
 
 ## describeCapability
@@ -41,6 +44,7 @@ Inspect a public contract or a data view without fetching records or starting wo
 - path `kind` (required, "agent" | "workflow" | "module" | "data")
 - path `key` (required, string)
 - query `view` (optional, string | null)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Contract`
 
 ## resolveRelease
@@ -51,6 +55,7 @@ Resolve the executable plan for this stage. Review its digest before submitting.
 
 - path `kind` (required, "agent" | "module" | "workflow")
 - path `key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Release`
 
 ## submitRun
@@ -60,6 +65,7 @@ Resolve the executable plan for this stage. Review its digest before submitting.
 Accept a pinned execution. Keep this request UUID across retries and look it up after ambiguous responses.
 
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `Submission`
 - 202 `Receipt`
 - 200 `Receipt`
@@ -71,6 +77,7 @@ Accept a pinned execution. Keep this request UUID across retries and look it up 
 Look up an accepted request without dispatching or re-resolving it.
 
 - path `request_id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Receipt`
 
 ## getRun
@@ -80,6 +87,7 @@ Look up an accepted request without dispatching or re-resolving it.
 Read this grant's current receipt.
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Receipt`
 
 ## getRunOutputs
@@ -89,6 +97,7 @@ Read this grant's current receipt.
 Only the final published output of a successful run.
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Outputs`
 
 ## cancelRun
@@ -98,6 +107,7 @@ Only the final published output of a successful run.
 Request cancellation. Poll the receipt for the actual outcome.
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Receipt`
 
 ## decideRun
@@ -108,6 +118,7 @@ A personal approver must also present their active Compose session, workspace co
 
 - path `id` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - header `X-Axiom-Workspace-Context` (required, string)
 - header `X-Requested-With` (required, "axiom-compose")
 - JSON body `RunDecision`
@@ -121,6 +132,7 @@ A personal approver must also present their active Compose session, workspace co
 Stage up to 50 MB of raw bytes for this application for 24 hours. Repeating a file refreshes its staging deadline.
 
 - query `filename` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - Raw body `application/octet-stream` (50000000 bytes maximum)
 - 200 `StagedSource`
 
@@ -134,6 +146,7 @@ Search authorized saved records. A catalogue grant alone reveals no records.
 - query `q` (optional, string) Filter authorized records by name. Company search also accepts a ticker.
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `RecordPage`
 
 ## getRecord
@@ -144,6 +157,7 @@ Inspect saved metadata and visible collection members without fetching content.
 
 - path `kind` (required, "market.company" | "bank.statement" | "file" | "collection" | "link")
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `RecordDetail`
 
 ## readFileContent
@@ -153,6 +167,7 @@ Inspect saved metadata and visible collection members without fetching content.
 Read saved file content
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `application/octet-stream, */*`
 
 ## readLinkTarget
@@ -162,6 +177,7 @@ Read saved file content
 Read saved link target
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Target`
 
 ## readStatementLines
@@ -176,6 +192,7 @@ Read saved bank.statement lines
 - query `to` (optional, string | null) Last date, inclusive.
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `LinesOutput`
 
 ## readCompanyPrices
@@ -191,6 +208,7 @@ Read saved market.company prices
 - query `listing` (optional, string | null) EXCHANGE:SYMBOL; by default the main listing.
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Prices`
 
 ## readCompanyActions
@@ -202,6 +220,7 @@ Read saved market.company actions
 - path `id` (required, string)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Actions`
 
 ## readCompanyDocuments
@@ -216,6 +235,7 @@ Read saved market.company documents
 - query `filed_to` (optional, string | null)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Documents`
 
 ## readCompanyDocument
@@ -226,6 +246,7 @@ Read saved market.company document
 
 - path `id` (required, string)
 - query `document_id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `application/pdf, application/octet-stream, */*`
 
 ## readCompanyFinancials
@@ -241,6 +262,7 @@ Read saved market.company financials
 - query `end` (optional, string | null) Latest period end.
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Financials`
 
 ## readCompanyProfile
@@ -250,6 +272,7 @@ Read saved market.company financials
 Read saved market.company profile
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Profile`
 
 ## readCompanyAnalysis
@@ -262,6 +285,7 @@ Read saved market.company analysis
 - query `aspects` (optional, string | null) Aspect keys, comma-separated (`tax,cash`): only the questions about these, with what they rest on. The analysis lists every aspect in `aspects`.
 - query `questions` (optional, string | null) Question ids, comma-separated (`E5,B2`): these questions too, whatever their aspect.
 - query `peers` (optional, string | null) A collection of companies to compare with; by default the company's peer group, or the watchlist's companies in its industry.
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `CompanyAnalysis`
 
 ## readCompanyPassages
@@ -274,6 +298,7 @@ Read saved market.company passages
 - query `document_id` (required, string)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Passages`
 
 ## readCompanyPeers
@@ -283,6 +308,7 @@ Read saved market.company passages
 Read saved market.company peers
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Peers`
 
 ## readCompanyModel
@@ -293,6 +319,7 @@ Read saved market.company model
 
 - path `id` (required, string)
 - query `format` (optional, "xlsx" | "html") An Excel workbook of live formulas, or one self-contained page whose assumptions the reader moves.
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream`
 
 ## readCompanySecSnapshot
@@ -303,6 +330,7 @@ Read market.company sec_snapshot from upstream
 
 - path `id` (required, string)
 - query `cutoff` (optional, string | null)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `SecSnapshot`
 
 ## readCompanyModelSnapshot
@@ -312,6 +340,7 @@ Read market.company sec_snapshot from upstream
 Read saved market.company model_snapshot
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `ModelSnapshot`
 
 ## readCompanyScenario
@@ -326,6 +355,7 @@ Read saved market.company scenario
 - query `scenario` (optional, "base" | "upside" | "downside")
 - query `terminal_method` (optional, "growth" | "multiple")
 - query `drivers` (optional, string) JSON array of up to 60 driver overrides, each with key, year and numeric value.
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Result`
 
 ## readCompanyPreparation
@@ -335,6 +365,7 @@ Read saved market.company scenario
 Read saved market.company preparation
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Preparation`
 
 ## readCompanySummaries
@@ -344,6 +375,7 @@ Read saved market.company preparation
 Read saved market.company summaries
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Summaries`
 
 ## readCompanyComparisons
@@ -353,6 +385,7 @@ Read saved market.company summaries
 Read saved market.company comparisons
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Comparisons`
 
 ## readCompanyFacts
@@ -362,6 +395,7 @@ Read saved market.company comparisons
 Read saved market.company facts
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `PublicMarketFacts`
 
 ## readCompanySaid
@@ -371,6 +405,7 @@ Read saved market.company facts
 Read saved market.company said
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `PublicMarketSaid`
 
 ## readCompanyReported
@@ -380,6 +415,7 @@ Read saved market.company said
 Read saved market.company reported
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `PublicMarketReported`
 
 ## readCompanyResearch
@@ -397,6 +433,7 @@ Read saved market.company research
 - query `sources` (optional, boolean) Include citations on returned answers.
 - query `offset` (optional, number) Skip this many matching answers.
 - query `limit` (optional, number) Maximum matching answers to return.
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `SavedResearch`
 
 ## readCompanyAsks
@@ -406,6 +443,7 @@ Read saved market.company research
 Read saved market.company asks
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `CompanyAsks`
 
 ## startCompanyOperation
@@ -416,6 +454,7 @@ Collect adds the company to the workspace watchlist and retrieves sources. Extra
 
 - path `id` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `Order`
 - 202 `Progress`
 - 200 `Progress`
@@ -427,6 +466,7 @@ Collect adds the company to the workspace watchlist and retrieves sources. Extra
 Check the original request before retrying an interrupted submission.
 
 - path `request_id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Progress`
 
 ## getOperation
@@ -436,6 +476,7 @@ Check the original request before retrying an interrupted submission.
 Check this attempt and the current saved edition independently.
 
 - path `id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Progress`
 
 ## createAgent
@@ -445,6 +486,7 @@ Check this attempt and the current saved edition independently.
 Create a private Dev draft. Recover the assigned key with the request UUID.
 
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `CreateAgent`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -456,6 +498,7 @@ Create a private Dev draft. Recover the assigned key with the request UUID.
 Read the saved Dev draft under a separate draft grant.
 
 - path `key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Draft`
 
 ## updateAgent
@@ -466,6 +509,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `PatchAgent`
 - 200 `ChangeReceipt`
 
@@ -478,6 +522,7 @@ Inspect this grant's destination and, for promotion, its Stage source token.
 - path `key` (required, string)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `DeploymentHistory`
 
 ## deployAgent
@@ -488,6 +533,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `DeploymentChange`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -500,6 +546,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `TestDraft`
 - 202 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -512,6 +559,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `VisibilityChange`
 - 200 `ChangeReceipt`
 
@@ -523,6 +571,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `Publication`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -534,6 +583,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 Create a private Dev draft. Recover the assigned key with the request UUID.
 
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `CreateWorkflow`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -545,6 +595,7 @@ Create a private Dev draft. Recover the assigned key with the request UUID.
 Read the saved Dev draft under a separate draft grant.
 
 - path `key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `Draft`
 
 ## updateWorkflow
@@ -555,6 +606,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `PatchWorkflow`
 - 200 `ChangeReceipt`
 
@@ -567,6 +619,7 @@ Inspect this grant's destination and, for promotion, its Stage source token.
 - path `key` (required, string)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `DeploymentHistory`
 
 ## deployWorkflow
@@ -577,6 +630,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `DeploymentChange`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -589,6 +643,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `TestDraft`
 - 202 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -601,6 +656,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `VisibilityChange`
 - 200 `ChangeReceipt`
 
@@ -612,6 +668,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `Publication`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`
@@ -623,6 +680,7 @@ Apply a reviewed change once. A replay returns the original receipt.
 Read an authorized draft test. Its output is never published evidence.
 
 - path `test_id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `DraftResult`
 
 ## recoverChange
@@ -632,6 +690,7 @@ Read an authorized draft test. Its output is never published evidence.
 Find the original lifecycle receipt on this grant, including a lost create response.
 
 - path `request_id` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `ChangeReceipt`
 
 ## getEffectReview
@@ -644,6 +703,7 @@ Inspect current component pins and review history without execution authority.
 - path `key` (required, string)
 - query `offset` (optional, number)
 - query `limit` (optional, number)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - 200 `ReviewState`
 
 ## reviewEffects
@@ -655,6 +715,7 @@ Attest the observed classification for one release or explicitly withdraw a revi
 - path `kind` (required, "agent" | "workflow")
 - path `key` (required, string)
 - header `Idempotency-Key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
 - JSON body `EffectDecision`
 - 201 `ChangeReceipt`
 - 200 `ChangeReceipt`

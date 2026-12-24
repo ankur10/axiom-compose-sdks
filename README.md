@@ -1,30 +1,56 @@
-# Axiom Compose SDKs 2.0.0
+# Axiom Compose SDKs 2.1.0
 
 Use the Python and Node.js server clients to discover capabilities, manage agents and workflows, execute approved releases, recover requests and read saved evidence. Both clients use built-in runtime libraries. Each client instance uses one application credential.
+
+[New in 2.1](#one-key-for-dev-and-stage) — Use one application key with independent Dev and Stage permissions. Existing single-stage clients need no changes.
 
 **Upgrading from 0.1.0?** Read the [migration guide](MIGRATION.md) before switching. Platform API 2.0 changes authentication, execution and request recovery.
 
 ## Installation
 
-Install the tagged release from GitHub. For a reproducible build, lock the resolved commit or verify the packages against the [release checksums](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.0.0).
+Install the tagged release from GitHub. For a reproducible build, lock the resolved commit or verify the packages against the [release checksums](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.1.0).
 
 **Python 3.11 or later**
 
 ```sh
-uv pip install 'axiom-compose-sdk @ git+https://github.com/ankur10/axiom-compose-sdks.git@v2.0.0#subdirectory=python'
+uv pip install 'axiom-compose-sdk @ git+https://github.com/ankur10/axiom-compose-sdks.git@v2.1.0#subdirectory=python'
 ```
 
 **Node.js 20 or later, including TypeScript declarations**
 
 ```sh
-npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#v2.0.0'
+npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#v2.1.0'
 ```
 
 Configure `AXIOM_API_URL` with the trusted HTTPS base ending in `/api/v2` at the gateway or `/v2` directly. HTTP is accepted on loopback for local development. Store `AXIOM_API_KEY` in your server's secret manager. Issue an application connection in Settings. Select a published capability for execution or allow discovery alone. Verify the workspace, principal and stage against your approved configuration.
 
+## One key for Dev and Stage
+
+For a new connection in **Settings → API tokens**, choose Dev and **Also configure Stage on this key**. Review the two policies separately. Use one credential from the server secret manager and construct a separate client for each environment.
+
+```python
+from axiom_compose import Compose
+
+dev = Compose.from_env(stage="dev")
+stage = Compose.from_env(stage="stage")
+dev_identity = dev.identity.get()
+stage_identity = stage.identity.get()
+```
+
+```js
+import { Compose } from "axiom-compose-sdk";
+
+const dev = Compose.fromEnv({ stage: "dev" });
+const stage = Compose.fromEnv({ stage: "stage" });
+const devIdentity = await dev.identity.get();
+const stageIdentity = await stage.identity.get();
+```
+
+The constructors also accept `stage`. Verify the expected workspace, connection, principal and stage before work. Each identity has its own `grant_id` and permissions. The clients send `X-Axiom-Stage` on every request, including polls and recovery. Record the original grant ID and stage alongside the request UUID and always recover on that client. Existing single-stage keys need no code changes. Production uses a separate key. Shared-key rotation affects both environments. Revoke both grants if the secret is compromised.
+
 ## Change agents and workflows
 
-The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) loopback examples perform the [complete lifecycle](LIFECYCLE.md) with separate credentials. The Compose test harness provides their fixture inputs, runs mock activities and verifies recovery by UUID. Both SDKs support `agents` and `workflows` with create, get, update, test, publish, deployments, deploy and effects methods. Use `set_visibility` / `setVisibility`, `review_effects` / `reviewEffects` and `draft_tests.wait` / `draftTests.wait`. Recover any write with `changes.recover`. A released run has its own `runs.recover` endpoint.
+The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) loopback examples perform the [complete lifecycle](LIFECYCLE.md) with one key for Dev authoring and Stage deployment. The fixture uses separate reviewer, viewer and Production credentials. The Compose test harness provides their fixture inputs, runs mock activities and verifies recovery by UUID. Both SDKs support `agents` and `workflows` with create, get, update, test, publish, deployments, deploy and effects methods. Use `set_visibility` / `setVisibility`, `review_effects` / `reviewEffects` and `draft_tests.wait` / `draftTests.wait`. Recover any write with `changes.recover`. A released run has its own `runs.recover` endpoint.
 
 ## Read-only discovery
 

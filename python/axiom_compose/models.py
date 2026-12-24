@@ -31,6 +31,8 @@ class AgentDefinition(TypedDict):
     mcp_servers: NotRequired['list[McpServer]']
 
 class ApplicationIdentity(TypedDict):
+    grant_id: str
+    available_stages: list[Literal['dev', 'stage', 'production']]
     connection_id: str
     name: str
     principal_type: Literal['personal', 'service']
