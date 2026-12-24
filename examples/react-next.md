@@ -1,13 +1,13 @@
 # Start a workflow from React
 
-This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and set `AXIOM_API_URL`, `AXIOM_API_KEY` and `AXIOM_WORKFLOW_KEY` on the server. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
+This example uses the Next.js App Router and the Node.js runtime. Install the Node SDK and set `AXIOM_API_URL`, `AXIOM_API_KEY`, `AXIOM_EXPECTED_RELEASE` and `AXIOM_WORKFLOW_KEY` on the server. It assumes the configured workflow accepts a string field called `topic`. Supply your application’s `requireWorkflowRunner` guard and durable `saveSubmission` helper. Save the first approved submission under the tenant, user and form UUID, assigning a server-generated request UUID. On retry return the original record and reject changes to its subject, inputs or approval. It must verify the signed-in user can run this workflow in the workspace bound to your server credential.
 
 `app/run/actions.ts`
 
 ```ts
 "use server";
 
-import { createHash } from "node:crypto";
+import { saveSubmission } from "@/lib/submissions";
 import { Compose } from "axiom-compose-sdk";
 import { requireWorkflowRunner } from "@/lib/permissions";
 
@@ -16,9 +16,13 @@ export async function submitTopic(topic: string, submissionId: string) {
   if (typeof topic !== "string" || !topic.trim() || topic.length > 500) throw new Error("Enter a topic of 1–500 characters.");
   if (!/^[0-9a-f-]{36}$/i.test(submissionId)) throw new Error("Invalid submission ID.");
   const client = Compose.fromEnv();
-  const requestId = createHash("sha256").update(JSON.stringify([user.id, submissionId, topic])).digest("hex");
-  const run = await client.startWorkflow(process.env.AXIOM_WORKFLOW_KEY!, { topic }, requestId);
-  return run.id;
+  const { body, requestId } = await saveSubmission(user, submissionId, {
+    capability: { kind: "workflow", key: process.env.AXIOM_WORKFLOW_KEY! },
+    input: { topic },
+    expected_release: process.env.AXIOM_EXPECTED_RELEASE!,
+  });
+  const run = await client.runs.start(body, requestId);
+  return run.run_id;
 }
 ```
 

@@ -1,0 +1,107 @@
+{
+  "key": "fixture.entries",
+  "units": [
+    "USD"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "USD per entry",
+              "x-axiom-minimum": "0.01",
+              "x-axiom-type": "decimal",
+              "x-axiom-representation": "decimal-string"
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+              "format": "date",
+              "x-axiom-type": "date"
+            },
+            "side": {
+              "type": "string",
+              "enum": [
+                "credit",
+                "debit"
+              ],
+              "x-axiom-type": "enum"
+            }
+          },
+          "required": [
+            "amount",
+            "date",
+            "side"
+          ],
+          "additionalProperties": false,
+          "x-axiom-type": "object"
+        },
+        "minItems": 1,
+        "maxItems": 10,
+        "x-axiom-type": "array"
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "x-axiom-file": true,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "pattern": "^a1_[0-9a-f]{64}$"
+                  },
+                  "filename": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                },
+                "required": [
+                  "source"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "x-axiom-type": "file"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "lines"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "string",
+        "pattern": "^-?\\d+(\\.\\d+)?$",
+        "x-axiom-type": "decimal",
+        "x-axiom-representation": "decimal-string"
+      },
+      "count": {
+        "type": "integer",
+        "x-axiom-type": "integer"
+      }
+    },
+    "required": [
+      "amount",
+      "count"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  }
+}

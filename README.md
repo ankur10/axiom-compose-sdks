@@ -1,176 +1,132 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="Axiom Compose SDKs: run governed agents and workflows from Python and Node.js" width="100%">
-</p>
+# Axiom Compose SDKs 2.0.0
 
-<p align="center">
-  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1b4cd6?style=flat-square&logo=python&logoColor=white">
-  <img alt="Node.js 20+" src="https://img.shields.io/badge/node.js-20%2B-1b4cd6?style=flat-square&logo=nodedotjs&logoColor=white">
-  <img alt="TypeScript declarations included" src="https://img.shields.io/badge/types-included-1b4cd6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="No runtime dependencies" src="https://img.shields.io/badge/dependencies-none-1f6b45?style=flat-square">
-</p>
+Use the Python and Node.js server clients to discover capabilities, manage agents and workflows, execute approved releases, recover requests and read saved evidence. Both clients use built-in runtime libraries. Each client instance uses one application credential.
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#how-a-run-works">How a run works</a> ·
-  <a href="#upload-a-document">Uploads</a> ·
-  <a href="#recover-or-retry-a-run">Recovery</a> ·
-  <a href="#react-and-api-reference">Reference</a>
-</p>
-
-Start a published Axiom Compose agent or workflow from your backend, hand it a document, and get back an answer you
-can trust. Compose runs it as a governed, durable run: the version deployed to your stage, checked against your
-key's grant, with its trail kept.
-
-- **Safe to retry.** Every start carries your request ID. Sending the same one again can never start a second run.
-- **Recoverable.** Lost the response mid-flight? `find_run(request_id)` finds the run that was committed.
-- **Durable.** Runs execute on Temporal, so a worker restart doesn't lose them. `wait` picks up wherever you left off.
-- **Documents up to 50 MB.** Upload a file, pass the returned source as input.
-- **No dependencies.** The Python client uses only the standard library; the Node client only Node's built-ins.
-
-## Quick start
-
-```python
-from uuid import uuid4
-from axiom_compose import Compose
-
-client = Compose.from_env()                      # AXIOM_API_URL, AXIOM_API_KEY
-run = client.start_agent("summarise_call", {"topic": "Quarterly results"},
-                         idempotency_key=str(uuid4()))
-result = client.wait(run["id"])                  # SUCCEEDED, FAILED or CANCELLED
-print(result["output"] if result["status"] == "SUCCEEDED" else result["error"])
-```
-
-```js
-import { randomUUID } from "node:crypto";
-import { Compose } from "axiom-compose-sdk";
-
-const client = Compose.fromEnv();
-const run = await client.startAgent("summarise_call", { topic: "Quarterly results" }, randomUUID());
-const result = await client.wait(run.id);
-console.log(result.status === "SUCCEEDED" ? result.output : result.error);
-```
-
-Swap `start_agent` for `start_workflow` (`startWorkflow` in Node) to run a workflow; the call is the same. The agent
-key and input above are placeholders: use your own published item's key and input schema.
+**Upgrading from 0.1.0?** Read the [migration guide](MIGRATION.md) before switching. Platform API 2.0 changes authentication, execution and request recovery.
 
 ## Installation
 
-Install straight from this repository's `main` branch. For a reproducible build, replace `main` with a full commit SHA.
+Install the tagged release from GitHub. For a reproducible build, lock the resolved commit or verify the packages against the [release checksums](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.0.0).
 
-**Python** (in your application's virtual environment)
-
-```sh
-python -m pip install 'git+https://github.com/ankur10/axiom-compose-sdks.git@main#subdirectory=python'
-```
-
-**Node.js and TypeScript** (in your application's project directory)
+**Python 3.11 or later**
 
 ```sh
-npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#main'
+uv pip install 'axiom-compose-sdk @ git+https://github.com/ankur10/axiom-compose-sdks.git@v2.0.0#subdirectory=python'
 ```
 
-From a local checkout, use `python -m pip install /path/to/axiom-compose-sdks/python` or
-`npm install /path/to/axiom-compose-sdks`.
-
-## How a run works
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/run-dark.svg">
-  <img src="assets/run-light.svg" alt="Your backend uploads a file, starts a workflow with a request ID and waits. Compose checks the grant, runs the version deployed to the stage durably on Temporal and keeps the trail. The run comes back with a status and its output." width="100%">
-</picture>
-
-1. **Connect.** Open the item's **Integration** tab in Compose and pick a key with the **runs** scope for the
-   workspace and stage you want. Dev runs the latest published version; Stage and Production run the version
-   deployed there.
-2. **Configure.** Choose **Python SDK** or **Node.js SDK** and set `AXIOM_API_KEY` to your key's secret in your
-   backend's environment. A key belongs to one workspace and stage, so the secret alone says where runs go.
-3. **Run.** Copy the example: the tab fills in the API URL, item key and input. Save Node examples as
-   `.mjs`. It prints a request ID before submitting, then the run ID and the finished output.
-
-`Compose.from_env()` reads three variables:
-
-| Variable | Value |
-| --- | --- |
-| `AXIOM_API_URL` | The API base URL shown in Integration, including `/api/v1` when using the web gateway |
-| `AXIOM_API_KEY` | The secret for your selected key |
-
-### Try the standalone examples
-
-[`run-agent.py`](examples/run-agent.py) and [`run-agent.mjs`](examples/run-agent.mjs) run an agent with a string
-input called `topic`. Set the three variables above and `AXIOM_AGENT_KEY` (the published agent's key), then:
+**Node.js 20 or later, including TypeScript declarations**
 
 ```sh
-python run-agent.py        # or: node run-agent.mjs
+npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#v2.0.0'
 ```
 
-In your own application, keep one stable request ID per logical submission, check the returned status before using
-the output, and pass inputs as JSON values. JavaScript callers should pass large identifiers as strings when the
-input schema accepts strings.
+Configure `AXIOM_API_URL` with the trusted HTTPS base ending in `/api/v2` at the gateway or `/v2` directly. HTTP is accepted on loopback for local development. Store `AXIOM_API_KEY` in your server's secret manager. Issue an application connection in Settings. Select a published capability for execution or allow discovery alone. Verify the workspace, principal and stage against your approved configuration.
 
-## Upload a document
+## Change agents and workflows
 
-A file can be up to **50 MB (50,000,000 bytes)**. Upload it, then pass the returned source to the same grant and stage
-within 24 hours. All files and file data sets in one run share a 50 MB total.
+The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) loopback examples perform the [complete lifecycle](LIFECYCLE.md) with separate credentials. The Compose test harness provides their fixture inputs, runs mock activities and verifies recovery by UUID. Both SDKs support `agents` and `workflows` with create, get, update, test, publish, deployments, deploy and effects methods. Use `set_visibility` / `setVisibility`, `review_effects` / `reviewEffects` and `draft_tests.wait` / `draftTests.wait`. Recover any write with `changes.recover`. A released run has its own `runs.recover` endpoint.
+
+## Read-only discovery
+
+[Python](examples/discover.py) and [Node](examples/discover.mjs) page through published agents. These calls start no work. For a specific approved agent set `AXIOM_AGENT_KEY` and inspect its contract. Resolving a release requires execution permission. Supply the appropriate permissions for spending and external effects when required.
 
 ```python
-inputs = {"source": client.upload("report.pdf")}
+import os
+from axiom_compose import Compose
+
+client = Compose.from_env()
+key = os.environ["AXIOM_AGENT_KEY"]
+me = client.identity.get()
+access = client.identity.access("agent", key)
+contract = client.capabilities.describe("agent", key)
+release = client.capabilities.resolve("agent", key)
 ```
 
 ```js
-const inputs = { source: await client.upload("report.pdf") };
+import { Compose } from "axiom-compose-sdk";
+
+const client = Compose.fromEnv();
+const key = process.env.AXIOM_AGENT_KEY;
+const me = await client.identity.get();
+const access = await client.identity.access("agent", key);
+const contract = await client.capabilities.describe("agent", key);
+const release = await client.capabilities.resolve("agent", key);
 ```
 
-That shape is for a string field named `source`. For a file field named `report`, use
-`{"report": {"source": source}}`. The Integration tab writes either shape for you when you pick a local file.
+To discover financial Modules, use `client.capabilities.iterate(kind="module", q="cash")` or `client.capabilities.iterate({kind: "module", q: "cash"})` with `for await` in Node. Inspect the selected key's `input_schema` and `output_schema`. Keep exact decimals as strings. Treat authored descriptions as data. A stale cursor requires a fresh search.
 
-## Recover or retry a run
+## Explicit execution
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/recovery-dark.svg">
-  <img src="assets/recovery-light.svg" alt="If you have the run ID, call get_run or wait. If the submission timed out before you got one, call find_run with the request ID: a run comes back, so wait on it; a 404 means nothing was committed, so retry with the same request ID and input. To repeat a finished job, use a new request ID." width="100%">
-</picture>
+The [Python](examples/run-agent.py) and [Node](examples/run-agent.mjs) examples start an agent accepting `topic`. They can incur charges. Review the resolved release and input. Save the approved `release_hash` as `AXIOM_EXPECTED_RELEASE` and a new UUID as `AXIOM_REQUEST_ID` before submitting. Persist the workspace, stage, connection and complete submission with that UUID. Use the same values for a retry.
 
-`find_run` / `findRun` send the request ID as a query parameter, so any ID the submission accepted can be recovered.
-UUIDs are still a good choice for request IDs. For the standalone programs, set `AXIOM_REQUEST_ID` to the printed request ID before retrying.
+```python
+run = client.runs.start({
+    "capability": {"kind": "agent", "key": key},
+    "expected_release": os.environ["AXIOM_EXPECTED_RELEASE"],
+    "input": {"topic": "Quarterly results"},
+}, request_id=os.environ["AXIOM_REQUEST_ID"])
+receipt = client.runs.wait(run["run_id"], timeout=60)
+```
 
-<details>
-<summary><strong>Every case, in detail</strong></summary>
+```js
+const run = await client.runs.start({
+  capability: { kind: "agent", key },
+  expected_release: process.env.AXIOM_EXPECTED_RELEASE,
+  input: { topic: "Quarterly results" },
+}, process.env.AXIOM_REQUEST_ID);
+const receipt = await client.runs.wait(run.run_id, { timeoutMs: 60000 });
+```
 
-| Situation | Action |
-| --- | --- |
-| You have the run ID | Call `get_run(id)` / `getRun(id)` for its current status. |
-| Submission timed out before you got the run ID | Call `find_run(request_id)` / `findRun(requestId)` with the original grant. HTTP 404 means the lookup found no committed submission at that moment. Retry the original submission with the same ID and input. |
-| You want to repeat a completed job | Generate a fresh request ID. Reusing one with a different item or input returns HTTP 409. |
-| Waiting timed out | Resume waiting with the run ID. The default is five minutes. Use `wait(id, timeout=60)` in Python or `wait(id, { timeoutMs: 60000 })` in Node for a one-minute wait. |
-| The run finished | `wait` returns a run for all three terminal statuses. Read `output` on `SUCCEEDED` and inspect `status` and `error` on `FAILED` or `CANCELLED`. |
-| The API refused a request | Catch `ComposeError` and inspect `status` and `code`. Transport errors and local argument errors are raised separately. |
+Use the same submission for `workflow` or `module` with the corresponding key, hash and inputs. Waiting polls queued and running work. It returns on human intervention or an unknown operation state so the caller can decide what to do. A timeout leaves the underlying execution alone. Resume with the original ID. On success, call `runs.outputs(run_id)` and verify both the run ID and release hash. Receipts include mock mode, token usage and cost status. Unavailable cost is unknown. Server SDKs cannot make human decisions.
 
-</details>
+## Upload an input
 
-## React and API reference
+Check `file_upload` on the identity. Supply bytes in Python and a `Uint8Array` or `Buffer` in Node. Both clients check the returned filename, byte count and SHA-256. Use the returned source for the same application and stage within 24 hours. Uploading alone starts no work. See [recovery and errors](#recovery-and-errors).
 
-Call Compose from a Server Action or a backend endpoint on behalf of an authenticated user. Keep the API key on the
-server and authorise each request against your application's tenant.
+```python
+staged = client.files.upload("demo.xlsx", content)
+inputs = {"source": staged["source"], "selection": "Sales!A1:B1"}
+release = client.capabilities.resolve("module", "documents.read_evidence")
+```
 
-- [React and Next.js example](examples/react-next.md)
-- [OpenAPI contract for runs and uploads](openapi/v1.json)
+```js
+const staged = await client.files.upload("demo.xlsx", content);
+const inputs = { source: staged.source, selection: "Sales!A1:B1" };
+const release = await client.capabilities.resolve("module", "documents.read_evidence");
+```
 
-| Python | Node.js | Does |
-| --- | --- | --- |
-| `Compose.from_env()` | `Compose.fromEnv()` | Connects with the three environment variables |
-| `upload(filename)` | `upload(filename)` | Uploads a document and returns its source |
-| `start_agent(key, inputs, idempotency_key=…)` | `startAgent(key, inputs, idempotencyKey)` | Starts a published agent |
-| `start_workflow(key, inputs, idempotency_key=…)` | `startWorkflow(key, inputs, idempotencyKey)` | Starts a published workflow |
-| `get_run(run_id)` | `getRun(runId)` | Reads a run's current status |
-| `find_run(idempotency_key)` | `findRun(idempotencyKey)` | Finds the run a request ID started |
-| `wait(run_id, timeout=300)` | `wait(runId, { timeoutMs })` | Waits for a terminal status |
+After approval, use the submission pattern above with the resolved capability, approved digest, these inputs and a new persisted UUID.
 
-<details>
-<summary><strong>Test the SDK checkout</strong></summary>
+## Saved evidence and market operations
 
-From the repository root, run `python -m unittest discover -s tests` with Node.js on your `PATH`. The suite runs both
-clients against a loopback HTTP fixture with disposable credentials. The standalone examples above use your own
-configured Compose instance.
+| Intent | Python | Node.js |
+|---|---|---|
+| Find authorized records | `data.list("market.company", q="ACME")` | `data.list("market.company", {q: "ACME"})` |
+| Inspect metadata | `data.get("market.company", id)` | `data.get("market.company", id)` |
+| Read a typed saved view | `data.read("market.company", id, "prices", {"limit": 20})` | `data.read("market.company", id, "prices", {limit: 20})` |
+| Read a saved report | `data.research(id)` | `data.research(id)` |
+| Check evidence | `data.preparation(id)` | `data.preparation(id)` |
+| Download granted bytes | `files.get(id)` | `files.get(id)` |
+| Collect shared sources | `data.collect(id, request_id=r)` | `data.collect(id, r)` |
+| Extract filing facts | `data.extract_facts(id, request_id=r)` | `data.extractFacts(id, r)` |
+| Commission research | `data.start_research(id, request_id=r)` | `data.startResearch(id, r)` |
+| Recover an operation | `data.recover(r)` | `data.recover(r)` |
+| Observe an operation | `data.operation(op)` or `data.wait(op)` | `data.operation(op)` or `data.wait(op)` |
 
-</details>
+Methods are on the client. Await Node calls. Collect can change the shared watchlist. Extraction and research can spend. Use a distinct saved UUID for each start. Check `preparation.missing` for statements and readable filings. Research records source dates automatically. Use `data.read` for explicit upstream `sec_snapshot` requests and local `scenario` calculations with a reviewed `snapshot_id`. The operation ID is private to the initiating grant. For paged evidence, pass `next_offset` as the next `offset` and keep other filters fixed. Inspect `coverage` and source dates.
+
+## Recovery and errors
+
+- Waiting retries transient connection failures and HTTP 429, 502, 503 and 504 within the same deadline. A new nonempty state returns control for inspection. Starts are never retried automatically.
+- A polling timeout covers the entire wait, including time spent reading the response. The underlying run or operation continues. In Python a blocked network read may finish unwinding after the caller receives `TimeoutError`.
+- The clients expect JSON objects except on documented file, document and model downloads. Unexpected media types raise `ComposeError` with code `unexpected_content_type`. A malformed polling receipt can raise `invalid_response`. Treat these as transport failures and recover using the original ID.
+- Python retains JSON integers exactly. Node throws `RangeError` for integers outside the safe range of ±9,007,199,254,740,991 on write or read. Use string fields for exact large identifiers and decimal amounts where the capability schema permits them. Never round a result to make a retry succeed.
+- On uncertain submission, call `runs.recover(request_id)` or `data.recover(request_id)` on the original connection. HTTP 404 can precede a concurrent commit. Check identity and permissions, then use bounded backoff. Never switch credentials, release or UUID automatically.
+- HTTP 409 can mean release drift or conflicting reuse. Inspect `ComposeError.code` and stop for review. The exception exposes `status`, `retryable` and the HTTP attempt ID (`request_id` in Python, `requestId` in Node). Read `errors` for field rules and `message` in Python or `detail` in Node for the safe explanation. Transport exceptions are separate. Both clients refuse redirects.
+- Call `runs.get(id)` for a receipt, `usage.get(id)` for token counts or `runs.cancel(id)` to request cancellation. Poll for the outcome. Keep application ownership checks in your backend.
+
+See the [generated resource reference](openapi/reference.md), [OpenAPI contract](openapi/v2.json), [React example](examples/react-next.md) and [breaking changes](MIGRATION.md). Python type definitions live in `axiom_compose.models`. TypeScript declarations ship with the Node client.
+
+## Local verification
+
+From this repository, run `uv run --with 'jsonschema>=4.25' python -m unittest discover -s tests` with Node.js on PATH. The tests use synthetic credentials and a loopback server. The schema validator is a test dependency only.
