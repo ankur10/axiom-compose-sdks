@@ -1,22 +1,22 @@
 # Agent and workflow lifecycle
 
-Use a trusted `/api/v2` gateway or direct `/v2` base. All steps use a bearer credential. The [reference](openapi/reference.md) lists operation IDs and describes request and response shapes.
+Use a trusted `/api/v2` gateway or direct `/v2` base. All steps use a bearer credential. The [reference](openapi/reference.md) describes request and response shapes.
 
 ## Configure authority
 
-For one shared key, choose Dev, select **Also configure Stage on this key** and configure the Dev profile. Preview access, then configure Stage independently. The two grants share one principal, workspace and expiration. Select `dev` or `stage` using `X-Axiom-Stage` on every request. Keep separate keys for different people or trust boundaries. Production always uses a separate key.
+For one shared key, choose Dev, select **Also configure Stage on this key** and configure both permission panels independently before preview. The two grants share one principal, workspace and expiration. Select `dev` or `stage` using `X-Axiom-Stage` on every request. Keep separate keys for different people or trust boundaries. Production always uses a separate key.
 
-In Settings → API tokens → Connect an application select Builder. Choose the workspace, identity and stage explicitly. Pick only the required actions. Preview and check the selected principal before issuing. Remove actions through Edit permissions or revoke the credential. Additions require explicit approval for an existing credential. Existing `draft.edit` flags cannot authorize these routes.
+In Settings → API tokens → Connect an application open Advanced restrictions and management and select Builder. Choose the workspace, identity and stage explicitly. Pick only the required actions. Preview and check the selected principal before issuing. Remove actions through Edit permissions or revoke the credential. Additions require explicit approval for an existing credential. Existing `draft.edit` flags cannot authorize these routes.
 
 | Connection | Selection |
 |---|---|
 | Dev creator | For each kind select Allow creation. A selection with `id: null` includes `catalogue.inspect` and `draft.create`. Add `draft.read`, `draft.update` and `draft.test` independently. These rights on a creation selection cover only items created by the same grant. No blanket discovery or released execution follows. |
 | Dev publisher | Personal builder or admin. Explicit `visibility.change` and `version.publish` on that creation selection or a specific key. Only an owner or admin changes visibility. |
-| Reviewer | Personal administrator, exact kind and key in the destination, `effects.review` and independently `effects.withdraw`. |
-| Stage deployer | Personal builder or admin, exact key, `deployment.read` and `deployment.stage`. |
+| Exceptional reviewer | Personal administrator, exact kind and key in the destination, `effects.review` and independently `effects.withdraw`. |
+| Stage deployer | Personal builder or admin, eligible category or exact key, `deployment.read` and `deployment.stage`. |
 | Production manager | Personal administrator, exact key, `deployment.read` and individually authorized `deployment.promote` or `deployment.rollback`. |
 | Withdrawal | Personal administrator with `deployment.withdraw` at the chosen destination. |
-| Consumer | Discovery via a Viewer. Use a separate execution grant with `run.start`, applicable `spend`, `external.act` and data access. |
+| Consumer | Choose discovery alone or enable execution by category or exact selection. Grant spending, external actions and data access independently. |
 
 Include `catalogue.inspect` on key selections. Enter an exact key for drafts or an empty destination. A service needs an assigned active builder or admin and works only on its own drafts. Locks, archives, private ownership, System ownership and effective credential limits still apply. Use `GET /identity`, `GET /identity/access?kind=agent` before creation and `GET /identity/access?kind=agent&id=KEY` thereafter. Replace `agent` with `workflow` for workflows. Conditional operations require further server checks.
 
@@ -31,9 +31,11 @@ For each write persist the grant, canonical lowercase UUID, subject, exact paylo
 
 ## Review effects
 
+First inspect the published contract. Model-only agents and workflows do not require manual review. Reserve these operations for exceptional integrations and institutional decisions. A withdrawal blocks the reviewed release. Replacing a dependency changes its release identity.
+
 Read `GET /capabilities/{kind}/{key}/effects` under the reviewer connection. Inspect the immutable version, component hashes, model, step pins, dependencies and proposed classification. Compare with the expected code and approved business behaviour. Inspect tools and connections separately. Never auto-approve a real release from a label. If review is incomplete, leave it unknown.
 
-Send `POST` to the same path with `expected_release` equal to the reviewed release hash, `expected_review` equal to the current change ID or explicit null, `effects` and a nonblank `note`. Use the returned classification. Model-only work may be reviewed as `read`, Modules and tools conservatively classify as `mixed`, and external dependencies require `external`. A reviewer cannot downgrade the derived classification. Explicit null effects withdraw an existing decision. Review history includes the actor, time and note. Page with `offset` and `limit`. A changed component, subject, workspace or stage requires matching review. Recheck both summary and detail. A model remains billable, and a review cannot enable autonomous calculation or grant execution.
+Send `POST` to the same path with `expected_release` equal to the reviewed release hash, `expected_review` equal to the current change ID or explicit null, `effects` and a nonblank `note`. Use the returned classification. Model-only work may be reviewed as `read`, Modules and tools conservatively classify as `mixed`, and external dependencies require `external`. A reviewer cannot downgrade the derived classification. Explicit null effects withdraw an existing decision. Review history includes the actor, time and note. Page with `offset` and `limit`. A changed component, subject, workspace or stage invalidates that attestation. Compose evaluates the new plan independently. Recheck both summary and detail. A model remains billable, and a review cannot enable autonomous calculation or grant execution.
 
 ## Deploy and recover
 
@@ -45,4 +47,4 @@ Recover an uncertain write through `GET /changes/by-request/{request_id}` on the
 
 ## Examples
 
-The [Python](examples/lifecycle.py) and [Node.js](examples/lifecycle.mjs) examples show how to share a key for Dev authoring and Stage deployment while keeping reviewer, viewer and Production credentials separate. They require a loopback fixture that supplies test credentials and subject keys over standard input. Use the [discovery examples](README.md#read-only-discovery) for an initial read-only check.
+The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) examples are loopback harnesses for synthetic grants. Their viewer and Production checks demonstrate separate role boundaries. The [reference](openapi/reference.md) lists all operations.

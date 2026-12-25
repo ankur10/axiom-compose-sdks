@@ -52,6 +52,9 @@ export interface ApplicationIdentity {
     discovery: Array<"agent" | "workflow" | "module" | "data">
     expires_at: string
     operations: Record<string, AccessDecision>
+    permissions?: EffectivePermissions | null
+    policy_revision?: string
+    spending_limits?: Record<string, number | null>
 }
 
 export interface AreaResult {
@@ -200,8 +203,12 @@ export interface Contract {
     detail: string
     access?: AccessDecision
     execution?: AccessDecision | null
+    published_at?: string | null
     readiness?: "not_checked"
     effects: "local_calculation" | "external" | "unknown" | "read" | "upstream" | "mixed"
+    classification_source?: "automatic" | "review" | "unclassified" | "contract"
+    requirements?: Array<string>
+    missing_permissions?: Array<string>
     documentation_revision: string
     autonomous: boolean
     missing_descriptions: number
@@ -340,6 +347,22 @@ export interface EffectDecision {
     expected_review: string | null
     effects: "read" | "external" | "mixed" | null
     note: string
+}
+
+export interface EffectivePermissions {
+    categories: Array<EffectiveSelection>
+    resources: Array<EffectiveSelection>
+    discovery: Array<"agent" | "workflow" | "module" | "data">
+    excluded: Array<Record<string, string>>
+    upstream: boolean
+    file_upload: boolean
+    reviewed_calculations: boolean
+}
+
+export interface EffectiveSelection {
+    kind: string
+    id?: string | null
+    actions: Array<"catalogue.inspect" | "run.start" | "run.manage" | "draft.edit" | "history.read" | "external.act" | "spend" | "approval.decide" | "data.read" | "library.edit" | "market.research.read" | "market.collect" | "market.research.start" | "market.extract" | "draft.create" | "draft.read" | "draft.update" | "draft.test" | "visibility.change" | "version.publish" | "deployment.read" | "deployment.stage" | "deployment.promote" | "deployment.rollback" | "deployment.withdraw" | "effects.review" | "effects.withdraw">
 }
 
 export interface EvidenceAnswer {
@@ -1147,8 +1170,12 @@ export interface Summary {
     detail: string
     access?: AccessDecision
     execution?: AccessDecision | null
+    published_at?: string | null
     readiness?: "not_checked"
     effects: "local_calculation" | "external" | "unknown" | "read" | "upstream" | "mixed"
+    classification_source?: "automatic" | "review" | "unclassified" | "contract"
+    requirements?: Array<string>
+    missing_permissions?: Array<string>
     documentation_revision: string
     autonomous: boolean
     missing_descriptions: number
@@ -1187,6 +1214,11 @@ export interface Usage {
     input_tokens: number | null
     output_tokens: number | null
     total_tokens: number | null
+}
+
+export interface Validation {
+    expected_release?: string | null
+    input: Record<string, unknown>
 }
 
 export interface View {

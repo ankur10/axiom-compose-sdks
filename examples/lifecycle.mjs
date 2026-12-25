@@ -1,5 +1,5 @@
 // Loopback-only counterpart to lifecycle.py. Receive synthetic credentials on stdin.
-import { Compose, ComposeError } from "../node/index.js";
+import { Compose, ComposeError } from "axiom-compose-sdk";
 import { randomUUID } from "node:crypto";
 import { readFileSync, appendFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -53,13 +53,10 @@ async function release() {
         const { revision } = await write("author", api("author").update, key, { revision: draft.revision, description: "Revision two" });
         await write("author", api("author").publish, key, { revision, change_note: "Second QA version" });
       }
-      const state = await api("review").effects(key);
-      // Only this synthetic fixture is eligible for automatic attestation.
-      assert.equal(state.classification, "read");
-      assert.deepEqual(state.dependencies, ["model"]);
-      await write("review", api("review").reviewEffects, key, { effects: "read", expected_review: null,
-        expected_release: state.release.release_hash, note: "Inspected fixture and model pins" });
-      assert.equal((await clients.viewer.capabilities.describe(kind, key)).effects, "read");
+      const detail = await clients.viewer.capabilities.describe(kind, key);
+      assert.equal(detail.effects, "read");
+      assert.equal(detail.classification_source, "automatic");
+      assert.deepEqual(detail.dependencies, ["model"]);
       for (const stage of ["stage", "production"]) {
         const { target, source } = await api(stage).deployments(key);
         const body = { stage, version, expected_target: target.token, note: "Synthetic QA" };

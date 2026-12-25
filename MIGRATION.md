@@ -1,4 +1,10 @@
-# SDK 2.1 migration guide
+# SDK 2.2.0 migration and release checklist
+
+## Updating from 2.1.0
+
+Deploy API and worker support before invoking the new helpers. Upgrade both SDKs from the same approved tag. Existing low-level calls and pin journals remain valid. Keep selecting a stage for shared keys. A missing permission summary on an older server means unknown. Refresh discovery on a stale cursor. Inspect `classification_source` and `requirements` separately from `execution`. Remove unconditional reviewer calls for model-only publications.
+
+Old grants stay selected-only unless explicitly expanded. Edit permissions in Settings, preview changes and approve the current key or explicitly authorize replacement. Each grant must be reviewed separately. Upstream access is now required for the SEC snapshot and applicable network calls. Reading saved records does not require upstream access. Review pre-existing integrations before rollout. Preserve stored UUIDs and grant IDs when switching client versions. Use `runs.recover` on the original grant before considering an identical retry.
 
 ## Updating from 2.0.0
 
@@ -23,6 +29,13 @@ An application with the same display name does not inherit prior requests. Prese
 
 ## Updating from the 41-operation v2 contract
 
-Existing calls keep their paths. Accept additional operation keys in identity responses. A custom agent or workflow needs a current workspace review in each destination before a new release can be resolved for execution. Existing receipts remain recoverable. A discovery credential, an old `draft.edit` policy or an earlier OAuth consent confers no lifecycle write permission. Configure separate grants using the [lifecycle guide](LIFECYCLE.md). All lifecycle mutations join the existing request UUID namespace. Keep a request journal per grant. Recover ambiguous changes with `changes.recover`, including after `invalid_response`.
+Existing calls keep their paths. Accept additional operation keys in identity responses. Compose evaluates the resolved release in each destination. An exceptional effect review applies to those pins only. Existing receipts remain recoverable. A discovery credential, an old `draft.edit` policy or an earlier OAuth consent confers no lifecycle write permission. Configure separate grants using the [lifecycle guide](LIFECYCLE.md). All lifecycle mutations join the existing request UUID namespace. Keep a request journal per grant. Recover ambiguous changes with `changes.recover`, including after `invalid_response`.
 
 Read saved HTML citations by document ID and anchor. A passage without a heading has a null heading and empty display label. No re-extraction is necessary.
+
+## Coordinated release
+
+1. In Compose, regenerate the browser schema and run `uv run --no-sync python scripts/export_sdk_openapi.py --check`. Verify the API and worker migrations, SDK fixtures and clean-install browser tests for the same source revision.
+2. Review the SDK-only tree against the separate public repository. Copy only the two packages, examples, tests, OpenAPI directory and SDK documentation. Remove the obsolete run-only export. Exclude generated build directories, credentials and Compose internals.
+3. Build and clean-install the Python wheel and Node tarball. Run the shared fixture and type checks with those packages. Record the approved source revisions, artifact digests and API contract.
+4. Coordinate the release tag, package publication and consumer configuration with API rollout. Keep publication, credential issuance and hosted host-consent changes as separate authorized steps. Verify discovery and recovery with a read-only canary before enabling explicit starts.

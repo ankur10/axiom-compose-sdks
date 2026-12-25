@@ -11,6 +11,11 @@ export async function check(client: Compose, company: string, body: Submission, 
   // @ts-expect-error Withdrawal always requires an explicit null version.
   await client.workflows.deploy("campaign", { stage: "stage", expected_target: "token" }, requestId);
   const me = await client.identity.get();
+  await client.capabilities.search("cash", {recent:true, executable:true});
+  const prepared = await client.modules.prepare("cash", {input:body.input});
+  await client.agents.run("review", {input:{},wait:false});
+  await client.workflows.run("campaign", {input:body.input,beforeStart: v => { void v.submission; }});
+  await client.runs.recover(prepared.request_id);
   const { kind, key } = body.capability;
   const contract = await client.capabilities.describe(kind, key);
   const page = await client.data.list("market.company", { q: "ACME", limit: 1 });

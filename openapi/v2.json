@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Axiom Compose Platform API",
-    "version": "2.1.0"
+    "version": "2.2.0"
   },
   "servers": [
     {
@@ -1101,6 +1101,34 @@
               ],
               "title": "Kind"
             }
+          },
+          {
+            "name": "executable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Executable"
+            }
+          },
+          {
+            "name": "recent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Published agents and workflows first, newest publication first. Modules have no publication timestamp.",
+              "default": false,
+              "title": "Recent"
+            },
+            "description": "Published agents and workflows first, newest publication first. Modules have no publication timestamp."
           },
           {
             "name": "q",
@@ -2248,6 +2276,547 @@
             "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Release"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "code": {
+                      "title": "Code",
+                      "type": "string"
+                    },
+                    "title": {
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "format": "uuid",
+                      "title": "Request Id",
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "title": "Retryable",
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "Message",
+                      "type": "string"
+                    },
+                    "errors": {
+                      "items": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "title": "Errors",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "title",
+                    "request_id",
+                    "retryable",
+                    "message",
+                    "errors"
+                  ],
+                  "title": "ApplicationError",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v2/capabilities/{kind}/{key}/validate": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Validate Input",
+        "description": "Check eligibility and contract shape without staging data, starting work or reserving budget. Inputs and authority are rechecked at submission.",
+        "operationId": "validateInput",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "agent",
+                "module",
+                "workflow"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "X-Axiom-Stage",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dev",
+                    "stage",
+                    "production"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request.",
+              "title": "X-Axiom-Stage"
+            },
+            "description": "Required for a shared Dev and Stage key. Select exactly one grant on every request."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Validation"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -33063,6 +33632,36 @@
             },
             "type": "object",
             "title": "Operations"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EffectivePermissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy_revision": {
+            "type": "string",
+            "title": "Policy Revision",
+            "default": ""
+          },
+          "spending_limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Spending Limits",
+            "default": {}
           }
         },
         "type": "object",
@@ -33115,6 +33714,131 @@
           "decision"
         ],
         "title": "AccessDecision"
+      },
+      "EffectivePermissions": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/EffectiveSelection"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/EffectiveSelection"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "discovery": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "agent",
+                "workflow",
+                "module",
+                "data"
+              ]
+            },
+            "type": "array",
+            "title": "Discovery"
+          },
+          "excluded": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Excluded"
+          },
+          "upstream": {
+            "type": "boolean",
+            "title": "Upstream"
+          },
+          "file_upload": {
+            "type": "boolean",
+            "title": "File Upload"
+          },
+          "reviewed_calculations": {
+            "type": "boolean",
+            "title": "Reviewed Calculations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categories",
+          "resources",
+          "discovery",
+          "excluded",
+          "upstream",
+          "file_upload",
+          "reviewed_calculations"
+        ],
+        "title": "EffectivePermissions"
+      },
+      "EffectiveSelection": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "actions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "catalogue.inspect",
+                "run.start",
+                "run.manage",
+                "draft.edit",
+                "history.read",
+                "external.act",
+                "spend",
+                "approval.decide",
+                "data.read",
+                "library.edit",
+                "market.research.read",
+                "market.collect",
+                "market.research.start",
+                "market.extract",
+                "draft.create",
+                "draft.read",
+                "draft.update",
+                "draft.test",
+                "visibility.change",
+                "version.publish",
+                "deployment.read",
+                "deployment.stage",
+                "deployment.promote",
+                "deployment.rollback",
+                "deployment.withdraw",
+                "effects.review",
+                "effects.withdraw"
+              ]
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "actions"
+        ],
+        "title": "EffectiveSelection"
       },
       "Access": {
         "properties": {
@@ -33261,6 +33985,17 @@
               }
             ]
           },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
           "readiness": {
             "type": "string",
             "const": "not_checked",
@@ -33278,6 +34013,33 @@
               "mixed"
             ],
             "title": "Effects"
+          },
+          "classification_source": {
+            "type": "string",
+            "enum": [
+              "automatic",
+              "review",
+              "unclassified",
+              "contract"
+            ],
+            "title": "Classification Source",
+            "default": "contract"
+          },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements",
+            "default": []
+          },
+          "missing_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Permissions",
+            "default": []
           },
           "documentation_revision": {
             "type": "string",
@@ -33383,6 +34145,17 @@
               }
             ]
           },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
           "readiness": {
             "type": "string",
             "const": "not_checked",
@@ -33400,6 +34173,33 @@
               "mixed"
             ],
             "title": "Effects"
+          },
+          "classification_source": {
+            "type": "string",
+            "enum": [
+              "automatic",
+              "review",
+              "unclassified",
+              "contract"
+            ],
+            "title": "Classification Source",
+            "default": "contract"
+          },
+          "requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requirements",
+            "default": []
+          },
+          "missing_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Permissions",
+            "default": []
           },
           "documentation_revision": {
             "type": "string",
@@ -33864,6 +34664,33 @@
           "key"
         ],
         "title": "Subject"
+      },
+      "Validation": {
+        "properties": {
+          "expected_release": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Release"
+          },
+          "input": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "input"
+        ],
+        "title": "Validation"
       },
       "Submission": {
         "properties": {

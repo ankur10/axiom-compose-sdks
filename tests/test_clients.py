@@ -124,6 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/v2/data/market.company/" + COMPANY: return self.reply(200, dict(record, version="fixture", members=[]))
         if name == "market.company":
             return self.reply(200, dict(SCHEMA, kind="data", key=name, view="research", effects="read"))
+        if name == "validate": return self.reply(200, RELEASE)
         if name == "release": return self.reply(200, RELEASE)
         if name == "outputs": return self.reply(200, OUTPUTS)
         if name == COMPANY and "/runs/" in path:
@@ -148,6 +149,15 @@ class Faults(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(dict(RECEIPT, release_hash="b" * 64)).encode())
 
     def do_GET(self):
+        if self.path.endswith("/runs/by-request/"+COMPANY):
+            attempt = getattr(self.server,"lookups",0) % 3
+            self.server.lookups = getattr(self.server,"lookups",0) + 1
+            self.send_response([404,429,200][attempt])
+            if attempt == 1: self.send_header("Retry-After","1")
+            self.send_header("Content-Type","application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(dict(RECEIPT,request_id=COMPANY,status="queued") if attempt == 2 else {}).encode())
+            return
         if self.path.endswith("/runs/" + OP):
             self.server.reads = getattr(self.server, "reads", 0) + 1
             if self.server.reads % 2:
@@ -199,7 +209,7 @@ class Faults(BaseHTTPRequestHandler):
 
 
 def exercise(c):
-    items = list(c.capabilities.iterate(q="cash & debt", limit=1))
+    items = list(c.capabilities.iterate(q="cash & debt", limit=1, recent=True))
     results = [c.identity.get(), c.identity.access("module", SUBJECT["key"]), items,
                c.capabilities.describe("module", SUBJECT["key"]), c.capabilities.resolve("module", SUBJECT["key"]),
                c.capabilities.describe("data", "market.company", view="research"),
@@ -213,6 +223,15 @@ def exercise(c):
                     c.runs.outputs(RUN), c.usage.get(RUN), c.runs.cancel(RUN), c.data.collect(COMPANY, request_id=SOURCE),
                     c.data.extract_facts(COMPANY, request_id=RUN), c.data.start_research(COMPANY, request_id=OP),
                     c.data.operation(OP), c.data.recover(SOURCE), c.data.wait(OP)])
+    async def deferred(journal): raise AssertionError("Must not run")
+    for callback, expected in [(deferred,TypeError),(lambda _:False,PermissionError)]:
+        try: c.modules.run(SUBJECT["key"],input=BODY["input"],request_id=REQUEST,before_start=callback)
+        except expected: pass
+        else: raise AssertionError("Unapproved submission")
+    journal = []
+    result = c.modules.run(SUBJECT["key"], input=BODY["input"], request_id=REQUEST, before_start=journal.append)
+    assert result.output == OUTPUTS["output"] and journal[0]["submission"] == BODY
+    results.extend([journal[0],result.receipt,result.output,result.usage,result.cost])
     for client in (c.agents, c.workflows):
         create = {"name":"Welcome"}
         if client == c.workflows: create["steps"] = [{"agent":"welcome","version":"1"}]
@@ -254,6 +273,9 @@ class Clients(unittest.TestCase):
                     with self.assertRaisesRegex(ComposeError, "unexpected_content_type"): c.files.get(SOURCE)
                     with self.assertRaisesRegex(ComposeError, "invalid_response"): c.data.wait(OP)
                     with self.assertRaisesRegex(ComposeError, "invalid_response"): c.identity.get()
+                    start = time.monotonic()
+                    self.assertEqual(c.runs.recover(COMPANY,timeout=5)["status"],"queued")
+                    self.assertGreaterEqual(time.monotonic()-start,1)
                     with self.assertRaisesRegex(ComposeError, "invalid_response"): c.runs.recover(OP)
                     with self.assertRaisesRegex(ComposeError, "invalid_response"): c.runs.recover(REQUEST)
                     with self.assertRaisesRegex(ComposeError, "invalid_response"): c.capabilities.resolve("module", SUBJECT["key"])
@@ -265,7 +287,7 @@ class Clients(unittest.TestCase):
                     with self.assertRaises(TimeoutError): c.runs.wait(COMPANY, timeout=.12)
                     self.assertLess(time.monotonic() - start, .5)
                     subprocess.run(["node", str(ROOT / "tests/check-client.mjs"), "--faults"],
-                                   input=json.dumps([REQUEST, RUN, COMPANY, OP, SOURCE, BODY]), text=True, check=True, timeout=5)
+                                   input=json.dumps([REQUEST, RUN, COMPANY, OP, SOURCE, BODY]), text=True, check=True, timeout=15)
             finally:
                 server.shutdown()
                 thread.join()
@@ -286,6 +308,7 @@ class Clients(unittest.TestCase):
                     self.assertFalse(server.calls)
                     results = exercise(c)
                     with self.assertRaises(TimeoutError): c.runs.wait(COMPANY, timeout=.1)
+                    self.assertEqual(sum(method == "POST" and path.endswith("/runs") for method,path,*_ in server.calls),2)
                     python = server.calls
                     server.calls = []
                     args = [REQUEST, RUN, COMPANY, OP, SOURCE, BODY, VIEWS]

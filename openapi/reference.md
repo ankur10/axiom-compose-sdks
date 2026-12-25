@@ -29,6 +29,8 @@ Explain one visible resource without checking worker availability or starting wo
 Search published contracts in this stage. Restart without a cursor on stale_cursor.
 
 - query `kind` (optional, "agent" | "workflow" | "module" | "data" | null)
+- query `executable` (optional, boolean | null)
+- query `recent` (optional, boolean) Published agents and workflows first, newest publication first. Modules have no publication timestamp.
 - query `q` (optional, string)
 - query `limit` (optional, number)
 - query `cursor` (optional, string | null)
@@ -56,6 +58,18 @@ Resolve the executable plan for this stage. Review its digest before submitting.
 - path `kind` (required, "agent" | "module" | "workflow")
 - path `key` (required, string)
 - header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
+- 200 `Release`
+
+## validateInput
+
+`POST /v2/capabilities/{kind}/{key}/validate`
+
+Check eligibility and contract shape without staging data, starting work or reserving budget. Inputs and authority are rechecked at submission.
+
+- path `kind` (required, "agent" | "module" | "workflow")
+- path `key` (required, string)
+- header `X-Axiom-Stage` (optional, "dev" | "stage" | "production" | null) Required for a shared Dev and Stage key. Select exactly one grant on every request.
+- JSON body `Validation`
 - 200 `Release`
 
 ## submitRun

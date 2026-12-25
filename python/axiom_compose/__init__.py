@@ -1,5 +1,9 @@
 """Server-side Platform API 2.0. No implicit starts, start retries, redirects or credential selection."""
+from dataclasses import dataclass
+from copy import deepcopy
+from email.utils import parsedate_to_datetime
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -19,6 +23,7 @@ from . import models as m
 
 class ComposeError(Exception):
     def __init__(self, status: int, problem: dict):
+        self.retry_after: float | None = None
         self.status = status
         code = problem.get("code")
         self.code = code if isinstance(code, str) and re.fullmatch("[a-z][a-z0-9_]{0,63}", code) and not code.startswith("axk_") else "http_error"
@@ -58,18 +63,33 @@ class Identity(_Resource):
     def get(self) -> m.ApplicationIdentity:
         return self._request("/identity")
 
+    def permissions(self) -> dict:
+        return self.get()["permissions"]
+
     def access(self, kind: str, id: str | None = None) -> m.Access:
         return self._request("/identity/access", params={"kind": kind, "id": id})
 
 
 class Capabilities(_Resource):
-    def list(self, *, kind: str | None = None, q: str = "", limit: int = 25, cursor: str | None = None) -> m.Page:
-        return self._request("/capabilities", params={"kind": kind, "q": q, "limit": limit, "cursor": cursor})
+    def search(self, intent: str, **options) -> m.Page:
+        return self.list(q=intent, **options)
 
-    def iterate(self, *, kind: str | None = None, q: str = "", limit: int = 25) -> Iterator[m.Summary]:
+    def eligibility(self, kind: str, key: str):
+        return self.describe(kind,key)["execution"]
+
+    def validate(self, kind: str, key: str, input: dict, *, expected_release: str | None = None) -> m.Release:
+        expected = {"capability":{"kind":kind, "key":key}}
+        if expected_release is not None: expected["release_hash"] = expected_release
+        return self._request(f"/capabilities/{_segment(kind)}/{_segment(key)}/validate",
+            body={"input":input, "expected_release":expected_release}, expected=expected)
+
+    def list(self, *, kind: str | None = None, q: str = "", limit: int = 25, cursor: str | None = None, executable: bool | None = None, recent: bool | None = None) -> m.Page:
+        return self._request("/capabilities", params={"kind": kind, "q": q, "limit": limit, "cursor": cursor, "executable": executable,"recent":recent})
+
+    def iterate(self, *, kind: str | None = None, q: str = "", limit: int = 25, executable: bool | None = None, recent: bool | None = None) -> Iterator[m.Summary]:
         cursor = None
         while True:
-            page = self.list(kind=kind, q=q, limit=limit, cursor=cursor)
+            page = self.list(kind=kind, q=q, limit=limit, cursor=cursor, executable=executable,recent=recent)
             yield from page["items"]
             cursor = page["next_cursor"]
             if not cursor: return
@@ -98,7 +118,7 @@ def _poll(read, deadline):
         raise TimeoutError("Polling deadline reached. Resume with the same ID.") from None
 
 
-def _wait(read, field, pending, timeout):
+def _wait(read, field, pending, timeout, *, recovering=False):
     if not math.isfinite(timeout) or timeout <= 0: raise ValueError("Expected a positive timeout in seconds")
     deadline = time.monotonic() + timeout
     backoff = 0.25
@@ -106,8 +126,8 @@ def _wait(read, field, pending, timeout):
         try:
             receipt = _poll(read, deadline)
         except (URLError, ConnectionError, TimeoutError, ComposeError) as exc:
-            if isinstance(exc, ComposeError) and exc.status not in (429, 502, 503, 504): raise
-            time.sleep(max(0, min(backoff, deadline - time.monotonic())))
+            if isinstance(exc, ComposeError) and exc.status not in (429, 502, 503, 504) and not (recovering and exc.status == 404): raise
+            time.sleep(max(0, min(max(backoff,getattr(exc,"retry_after",None) or 0), deadline - time.monotonic())))
             backoff = min(5, backoff * 2)
             continue
         backoff = 0.25
@@ -123,8 +143,13 @@ class Runs(_Resource):
         return self._request("/runs", body=submission, request_id=_uuid(request_id),
             expected={"capability": submission["capability"], "release_hash": submission["expected_release"]})
 
-    def recover(self, request_id: str) -> m.Receipt:
-        return self._request("/runs/by-request/" + _uuid(request_id), expected={"request_id": _uuid(request_id)})
+    def recover(self, request_id: str, *, timeout: float | None = None) -> m.Receipt:
+        """Optionally retry a missing acknowledgement. Return the first receipt, even if queued."""
+        rid = _uuid(request_id)
+        def lookup(deadline):
+            return self._request("/runs/by-request/" + rid, expected={"request_id":rid},deadline=deadline)
+        if timeout is None: return lookup(None)
+        return _wait(lookup,"status",set(),timeout,recovering=True)
 
     def get(self, run_id: str) -> m.Receipt:
         return self._request("/runs/" + _uuid(run_id), expected={"run_id": _uuid(run_id)})
@@ -199,12 +224,76 @@ class Data(_Resource):
         return _wait(lambda deadline: self._request(path, deadline=deadline, expected={"operation_id": _uuid(operation_id)}), "state", {"queued", "running"}, timeout)
 
 
-class Lifecycle(_Resource):
-    """All writes require a caller-persisted UUID. Only GET requests are polled."""
+@dataclass(frozen=True, repr=False)
+class RunResult:
+    receipt: m.Receipt
+    output: dict | None
 
+    @property
+    def usage(self):
+        return self.receipt["usage"]
+
+    @property
+    def cost(self):
+        return self.receipt["cost"]
+
+
+class Executable(_Resource):
     def __init__(self, client: "Compose", kind: str):
         super().__init__(client)
         self.kind = kind
+        self._client = client
+
+    def prepare(self, key: str, *, input: dict, request_id: str | None = None, expected_release: str | None = None) -> dict:
+        """Check a proposed submission without dispatching. Store the returned journal securely."""
+        rid = str(uuid.uuid4()) if request_id is None else _uuid(request_id)
+        value = deepcopy(input)
+        identity = self._client.identity.get()
+        release = self._client.capabilities.validate(self.kind,key,value,expected_release=expected_release)
+        try: _uuid(identity.get("grant_id"))
+        except ValueError: raise ComposeError(200,{"code":"invalid_response"}) from None
+        if not isinstance(release.get("components"),list) or not release["components"] or any(release[k] != identity.get(k) for k in ("workspace_id","stage")): raise ComposeError(200,{"code":"invalid_response"})
+        return {"request_id":rid,"grant_id":identity["grant_id"],"release":release,
+                "submission":{"capability":release["capability"],"input":value,"expected_release":release["release_hash"]}}
+
+    def run(self, key: str, *, input: dict, request_id: str | None = None, expected_release: str | None = None,
+            before_start=None, wait: bool = True, timeout: float = 300) -> RunResult:
+        """May incur charges. Persist the prepared submission in before_start. Only reads are retried."""
+        if not math.isfinite(timeout) or timeout <= 0: raise ValueError("Expected a positive timeout in seconds")
+        prepared = self.prepare(key,input=input,request_id=request_id,expected_release=expected_release)
+        if before_start is not None:
+            decision = before_start(deepcopy(prepared))
+            # A deferred callback has not persisted or approved anything yet.
+            if inspect.isawaitable(decision) or inspect.isgenerator(decision) or inspect.isasyncgen(decision):
+                if inspect.iscoroutine(decision): decision.close()
+                raise TypeError("before_start must be synchronous. Use prepare and runs.start for asynchronous approval.")
+            if decision is False: raise PermissionError("Submission declined by before_start.")
+        rid, release = prepared["request_id"], prepared["release"]
+        runs = self._client.runs
+        try:
+            receipt = runs.start(prepared["submission"],request_id=rid)
+            first = receipt["run_id"]
+            if wait and receipt["status"] in ("queued","running"):
+                receipt = runs.wait(first,timeout=timeout)
+            if (any(receipt.get(k) != release[k] for k in ("workspace_id","stage","capability","version","release_hash","components"))
+                or receipt["request_id"] != rid or receipt["run_id"] != first or receipt["status"] not in ("queued","running","waiting","failed","cancelled","succeeded")):
+                raise ComposeError(200,{"code":"invalid_response"})
+            output = None
+            if wait and receipt["status"] == "succeeded" and receipt["outputs"]:
+                result = runs.outputs(first)
+                if result["release_hash"] != release["release_hash"]: raise ComposeError(200,{"code":"invalid_response"})
+                output = result["output"]
+            return RunResult(receipt,output)
+        except Exception as error:
+            error.recovery = {"request_id":rid,"grant_id":prepared["grant_id"],"stage":release["stage"],"release_hash":release["release_hash"]}
+            raise
+
+
+class Lifecycle(Executable):
+    """All writes require a caller-persisted UUID. Only GET requests are polled."""
+
+    def __init__(self, client: "Compose", kind: str):
+        super().__init__(client,kind)
         self.path = "/" + kind + "s"
 
     def _write(self, key, suffix, body, request_id, method="POST"):
@@ -275,9 +364,10 @@ class Compose:
             raise ValueError("Expected an HTTPS v2 base URL, or HTTP on loopback")
         if not api_key or any(c.isspace() for c in api_key): raise ValueError("Expected an application credential")
         self._base = api_url.rstrip("/")
-        self._headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "axiom-compose-sdk-python/2.1.0"}
+        self._headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "axiom-compose-sdk-python/2.2.0"}
         if stage is not None: self._headers["X-Axiom-Stage"] = stage
         self._opener = build_opener(_NoRedirect())
+        self.modules = Executable(self, "module")
         self.agents = Lifecycle(self, "agent")
         self.workflows = Lifecycle(self, "workflow")
         self.changes = Changes(self)
@@ -343,7 +433,11 @@ class Compose:
                     problem = _json(exc, deadline)
                 except ValueError:
                     problem = {}
-                raise ComposeError(exc.code, problem if isinstance(problem, dict) else {}) from None
+                error = ComposeError(exc.code, problem if isinstance(problem, dict) else {})
+                if delay := (exc.headers or {}).get("Retry-After"):
+                    try: error.retry_after = max(0, int(delay) if delay.isdigit() else parsedate_to_datetime(delay).timestamp()-time.time())
+                    except (ValueError, TypeError, OverflowError): pass
+                raise error from None
 
 
 def _release(data, *, outputs):

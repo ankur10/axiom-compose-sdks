@@ -1,28 +1,44 @@
-# Axiom Compose SDKs 2.1.0
+# Axiom Compose SDKs 2.2.0
 
-Use the Python and Node.js server clients to discover capabilities, manage agents and workflows, execute approved releases, recover requests and read saved evidence. Both clients use built-in runtime libraries. Each client instance uses one application credential.
+Both clients run on a server and use a single application credential. Preparation and high-level runs require the API contract shipped with SDK 2.2.0. [Changes](CHANGELOG.md) · [Lifecycle](LIFECYCLE.md) · [Migration](MIGRATION.md).
 
-[New in 2.1](#one-key-for-dev-and-stage) — Use one application key with independent Dev and Stage permissions. Existing single-stage clients need no changes.
+[Version 2.1.0](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.1.0) adds explicit stage selection for shared Dev and Stage keys. Existing single-stage clients keep working.
 
-**Upgrading from 0.1.0?** Read the [migration guide](MIGRATION.md) before switching. Platform API 2.0 changes authentication, execution and request recovery.
+## Quick start
+
+Use the installation below, set the two server variables and choose the right stage. The [Python](examples/execute.py), [JavaScript](examples/execute.mjs) and [TypeScript](examples/execute.mts) examples take an approved key and contract-shaped input. The examples require a durable callback before sending. Raise, throw or return false to decline. Python callbacks must complete synchronously. For asynchronous approval in Python, store the result of `prepare` and call `runs.start` after approval. Running an agent or workflow may spend money.
+
+```python
+from axiom_compose import Compose
+client = Compose.from_env(stage="dev")
+items = client.capabilities.search("cash reconciliation", kind="module", executable=True)["items"]
+```
+
+```js
+import { Compose } from "axiom-compose-sdk";
+const client = Compose.fromEnv({stage: "dev"});
+const {items} = await client.capabilities.search("cash reconciliation", {kind: "module", executable: true});
+```
+
+Inspect `describe(kind, key)` before adoption. Use `identity.permissions()` for rules, `identity.get()` for limits and `capabilities.eligibility(kind, key)` for the current decision. `recent=true` prioritizes new agent and workflow publications. Restart discovery after `stale_cursor`. No credential, release or environment change is automatic on retry.
 
 ## Installation
 
-Install the tagged release from GitHub. For a reproducible build, lock the resolved commit or verify the packages against the [release checksums](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.1.0).
+Install the tagged release from GitHub. For reproducible builds lock the resolved commit or verify the [release checksums](https://github.com/ankur10/axiom-compose-sdks/releases/tag/v2.2.0).
 
 **Python 3.11 or later**
 
 ```sh
-uv pip install 'axiom-compose-sdk @ git+https://github.com/ankur10/axiom-compose-sdks.git@v2.1.0#subdirectory=python'
+uv pip install 'axiom-compose-sdk @ git+https://github.com/ankur10/axiom-compose-sdks.git@v2.2.0#subdirectory=python'
 ```
 
 **Node.js 20 or later, including TypeScript declarations**
 
 ```sh
-npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#v2.1.0'
+npm install 'git+https://github.com/ankur10/axiom-compose-sdks.git#v2.2.0'
 ```
 
-Configure `AXIOM_API_URL` with the trusted HTTPS base ending in `/api/v2` at the gateway or `/v2` directly. HTTP is accepted on loopback for local development. Store `AXIOM_API_KEY` in your server's secret manager. Issue an application connection in Settings. Select a published capability for execution or allow discovery alone. Verify the workspace, principal and stage against your approved configuration.
+Configure `AXIOM_API_URL` with the trusted HTTPS base ending in `/api/v2` at the gateway or `/v2` directly. HTTP is accepted on loopback for local development. Store `AXIOM_API_KEY` in your server's secret manager. Issue an application connection in Settings. Choose each execution category you need or use discovery alone. Spending, external actions and data are independent. Exact selections and exclusions are available under Advanced restrictions and management. Verify the workspace, principal and stage against your approved configuration.
 
 ## One key for Dev and Stage
 
@@ -50,7 +66,7 @@ The constructors also accept `stage`. Verify the expected workspace, connection,
 
 ## Change agents and workflows
 
-The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) loopback examples perform the [complete lifecycle](LIFECYCLE.md) with one key for Dev authoring and Stage deployment. The fixture uses separate reviewer, viewer and Production credentials. The Compose test harness provides their fixture inputs, runs mock activities and verifies recovery by UUID. Both SDKs support `agents` and `workflows` with create, get, update, test, publish, deployments, deploy and effects methods. Use `set_visibility` / `setVisibility`, `review_effects` / `reviewEffects` and `draft_tests.wait` / `draftTests.wait`. Recover any write with `changes.recover`. A released run has its own `runs.recover` endpoint.
+The [Python](examples/lifecycle.py) and [Node](examples/lifecycle.mjs) loopback examples perform the [complete lifecycle](LIFECYCLE.md) with one key for Dev authoring and Stage deployment. The fixture uses separate viewer and Production credentials. The Compose test harness provides their fixture inputs, runs mock activities and verifies recovery by UUID. Both SDKs support `agents` and `workflows` with create, get, update, test, publish, deployments, deploy and effects methods. Use `set_visibility` / `setVisibility`, `review_effects` / `reviewEffects` and `draft_tests.wait` / `draftTests.wait`. Recover any write with `changes.recover`. A released run has its own `runs.recover` endpoint.
 
 ## Read-only discovery
 
@@ -107,7 +123,7 @@ Use the same submission for `workflow` or `module` with the corresponding key, h
 
 ## Upload an input
 
-Check `file_upload` on the identity. Supply bytes in Python and a `Uint8Array` or `Buffer` in Node. Both clients check the returned filename, byte count and SHA-256. Use the returned source for the same application and stage within 24 hours. Uploading alone starts no work. See [recovery and errors](#recovery-and-errors).
+Check `file_upload` on the identity. Supply bytes in Python and a `Uint8Array` or `Buffer` in Node. Both clients check the returned filename, byte count and SHA-256. Use the returned source for the same application and stage within 24 hours. Uploading alone starts no work. See [upload requirements](openapi/reference.md#uploadfile) and [recovery](#recovery-and-errors).
 
 ```python
 staged = client.files.upload("demo.xlsx", content)
@@ -139,9 +155,11 @@ After approval, use the submission pattern above with the resolved capability, a
 | Recover an operation | `data.recover(r)` | `data.recover(r)` |
 | Observe an operation | `data.operation(op)` or `data.wait(op)` | `data.operation(op)` or `data.wait(op)` |
 
-Methods are on the client. Await Node calls. Collect can change the shared watchlist. Extraction and research can spend. Use a distinct saved UUID for each start. Check `preparation.missing` for statements and readable filings. Research records source dates automatically. Use `data.read` for explicit upstream `sec_snapshot` requests and local `scenario` calculations with a reviewed `snapshot_id`. The operation ID is private to the initiating grant. For paged evidence, pass `next_offset` as the next `offset` and keep other filters fixed. Inspect `coverage` and source dates.
+Methods are on the client. Await Node calls. Collect can change the shared watchlist. Extraction and research can spend. Use a distinct saved UUID for each start. Check `preparation.missing` for statements and readable filings. Research records source dates automatically. Enable upstream access separately. Use `data.read` for explicit upstream `sec_snapshot` requests and local `scenario` calculations with a reviewed `snapshot_id`. The operation ID is private to the initiating grant. For paged evidence, pass `next_offset` as the next `offset` and keep other filters fixed. Inspect `coverage` and source dates.
 
 ## Recovery and errors
+
+`runs.recover(id)` is one lookup. Use `runs.recover(id, timeout=10)` in Python or `runs.recover(id, {timeoutMs:10000})` in Node for a bounded read that also retries pre-commit 404s and respects Retry-After. It returns the first receipt even when queued. No POST is retried.
 
 - Waiting retries transient connection failures and HTTP 429, 502, 503 and 504 within the same deadline. A new nonempty state returns control for inspection. Starts are never retried automatically.
 - A polling timeout covers the entire wait, including time spent reading the response. The underlying run or operation continues. In Python a blocked network read may finish unwinding after the caller receives `TimeoutError`.
@@ -155,4 +173,4 @@ See the [generated resource reference](openapi/reference.md), [OpenAPI contract]
 
 ## Local verification
 
-From this repository, run `uv run --with 'jsonschema>=4.25' python -m unittest discover -s tests` with Node.js on PATH. The tests use synthetic credentials and a loopback server. The schema validator is a test dependency only.
+From the Compose root, run `uv run --no-sync python -m pytest sdks/tests/test_clients.py` with Node on PATH. In a standalone SDK checkout, run `uv run --with 'jsonschema>=4.25' python -m unittest discover -s tests`. The schema validator is a test dependency only. Tests use disposable credentials and loopback fixtures. The standalone examples use the configured server.

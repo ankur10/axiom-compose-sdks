@@ -48,6 +48,9 @@ class ApplicationIdentity(TypedDict):
     discovery: list[Literal['agent', 'workflow', 'module', 'data']]
     expires_at: str
     operations: 'dict[str, AccessDecision]'
+    permissions: NotRequired['EffectivePermissions | None']
+    policy_revision: NotRequired[str]
+    spending_limits: NotRequired[dict[str, int | None]]
 
 class AreaResult(TypedDict):
     area: Literal['fundamentals', 'quality', 'valuation', 'prices', 'peers', 'documents']
@@ -183,8 +186,12 @@ class Contract(TypedDict):
     detail: str
     access: NotRequired['AccessDecision']
     execution: NotRequired['AccessDecision | None']
+    published_at: NotRequired[str | None]
     readiness: NotRequired[Literal['not_checked']]
     effects: Literal['local_calculation', 'external', 'unknown', 'read', 'upstream', 'mixed']
+    classification_source: NotRequired[Literal['automatic', 'review', 'unclassified', 'contract']]
+    requirements: NotRequired[list[str]]
+    missing_permissions: NotRequired[list[str]]
     documentation_revision: str
     autonomous: bool
     missing_descriptions: int
@@ -309,6 +316,20 @@ class EffectDecision(TypedDict):
     expected_review: str | None
     effects: Literal['read', 'external', 'mixed'] | None
     note: str
+
+class EffectivePermissions(TypedDict):
+    categories: 'list[EffectiveSelection]'
+    resources: 'list[EffectiveSelection]'
+    discovery: list[Literal['agent', 'workflow', 'module', 'data']]
+    excluded: list[dict[str, str]]
+    upstream: bool
+    file_upload: bool
+    reviewed_calculations: bool
+
+class EffectiveSelection(TypedDict):
+    kind: str
+    id: NotRequired[str | None]
+    actions: list[Literal['catalogue.inspect', 'run.start', 'run.manage', 'draft.edit', 'history.read', 'external.act', 'spend', 'approval.decide', 'data.read', 'library.edit', 'market.research.read', 'market.collect', 'market.research.start', 'market.extract', 'draft.create', 'draft.read', 'draft.update', 'draft.test', 'visibility.change', 'version.publish', 'deployment.read', 'deployment.stage', 'deployment.promote', 'deployment.rollback', 'deployment.withdraw', 'effects.review', 'effects.withdraw']]
 
 class EvidenceAnswer(TypedDict):
     id: str
@@ -1037,8 +1058,12 @@ class Summary(TypedDict):
     detail: str
     access: NotRequired['AccessDecision']
     execution: NotRequired['AccessDecision | None']
+    published_at: NotRequired[str | None]
     readiness: NotRequired[Literal['not_checked']]
     effects: Literal['local_calculation', 'external', 'unknown', 'read', 'upstream', 'mixed']
+    classification_source: NotRequired[Literal['automatic', 'review', 'unclassified', 'contract']]
+    requirements: NotRequired[list[str]]
+    missing_permissions: NotRequired[list[str]]
     documentation_revision: str
     autonomous: bool
     missing_descriptions: int
@@ -1072,6 +1097,10 @@ class Usage(TypedDict):
     input_tokens: int | None
     output_tokens: int | None
     total_tokens: int | None
+
+class Validation(TypedDict):
+    expected_release: NotRequired[str | None]
+    input: dict[str, Any]
 
 class View(TypedDict):
     name: str

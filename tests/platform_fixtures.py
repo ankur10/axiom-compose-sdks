@@ -13,13 +13,16 @@ RECEIPT = {**RELEASE, "run_id": RUN, "request_id": REQUEST, "status": "succeeded
            "outputs": f"/runs/{RUN}/outputs", "usage": {"attempts": 1, "models": [], "model": None, "total_tokens": 0, "input_tokens": 0, "output_tokens": 0},
            "cost": {"status": "unavailable"}}
 OUTPUTS = {"run_id": RUN, "release_hash": RELEASE["release_hash"], "output": {"amount": "9007199254740993.00", "count": 2**53 - 1}}
-SUMMARY = {**SUBJECT, "name": "Entry totals", "purpose": "Total entries", "category": "finance", "stage": "stage",
+SUMMARY = {**SUBJECT, "classification_source":"automatic", "requirements":["calculation"], "missing_permissions":[],
+           "execution":{"decision":"conditional","reason":"release_and_inputs_required"}, "name": "Entry totals", "purpose": "Total entries", "category": "finance", "stage": "stage",
            "version": "1", "detail": "/capabilities/module/" + SUBJECT["key"], "effects": "local_calculation",
            "documentation_revision": "1", "autonomous": True, "missing_descriptions": 0, "example_validated": True}
 SCHEMA = {**SUMMARY, "description": "Totals the supplied entries.", "examples": [], "use_when": [], "avoid_when": [], **ENTRIES,
           "limitations": [], "dependencies": [], "timeout_seconds": 30, "billing": "compute", "documentation_gaps": []}
 ACCESS = {"kind": "module", "id": SUBJECT["key"], "operations": {"run.start": {"decision": "allowed"}}}
-IDENTITY = {"grant_id": OP, "available_stages": ["dev", "stage"], "reviewed_calculations": False, "file_upload": True, "connection_id": REQUEST, "name": "Example", "principal_type": "service", "principal_id": RUN, "client_id": SOURCE,
+IDENTITY = {"permissions":{"categories":[{"kind":"module","actions":["run.start"]}],"resources":[],"discovery":["module","data"],"excluded":[],
+            "file_upload":True,"reviewed_calculations":False,"upstream":False},"policy_revision":"f"*64,"spending_limits":{"monthly_model_runs":0},
+            "grant_id": OP, "available_stages": ["dev", "stage"], "reviewed_calculations": False, "file_upload": True, "connection_id": REQUEST, "name": "Example", "principal_type": "service", "principal_id": RUN, "client_id": SOURCE,
             "client_name": "Example", "workspace_id": WORKSPACE, "workspace_name": "Fixtures", "stage": "stage",
             "profile": "operator", "discovery": ["module", "data"], "expires_at": "2030-01-01T00:00:00Z", "operations": {}}
 PREPARATION = {"company": COMPANY, "tracked": True, "collection": {"state": "succeeded", "operation_id": OP},

@@ -55,12 +55,9 @@ def rehearse(options):
             if version == "2":
                 edit = write("author",api("author").update,key,{"revision":draft["revision"],"description":"Revision two"})
                 write("author",api("author").publish,key,{"revision":edit["revision"],"change_note":"Second QA version"})
-            state = api("review").effects(key)
-            # Automatic attestation is only for the known synthetic fixture.
-            assert state["classification"] == "read" and state["dependencies"] == ["model"]
-            write("review",api("review").review_effects,key,{"effects":"read","expected_review":None,
-                "expected_release":state["release"]["release_hash"],"note":"Inspected fixture and model pins"})
-            assert clients["viewer"].capabilities.describe(kind,key)["effects"] == "read"
+            detail = clients["viewer"].capabilities.describe(kind,key)
+            assert detail["effects"] == "read" and detail["classification_source"] == "automatic"
+            assert detail["dependencies"] == ["model"]
             for role in ("stage","production"):
                 history = api(role).deployments(key)
                 body = {"version":version,"stage":role,"expected_target":history["target"]["token"],"note":"Synthetic QA"}

@@ -14,6 +14,9 @@ if (process.argv.includes("--faults")) {
   await assert.rejects(c.files.get(source), { code: "unexpected_content_type" });
   await assert.rejects(c.data.wait(op), { code: "invalid_response" });
   await assert.rejects(c.identity.get(), { code: "invalid_response" });
+  const recovering = performance.now();
+  assert.equal((await c.runs.recover(company,{timeoutMs:5000})).status,"queued");
+  assert(performance.now()-recovering >= 1000);
   await assert.rejects(c.runs.recover(op), { code: "invalid_response" });
   await assert.rejects(c.runs.recover(request), { code: "invalid_response" });
   await assert.rejects(c.capabilities.resolve("module", body.capability.key), { code: "invalid_response" });
@@ -32,7 +35,7 @@ if (process.argv.includes("--faults")) {
 assert.throws(() => c.runs.start(body, ""));
 assert.throws(() => c.data.read("file", "..", "content"));
 const items = [];
-for await (const item of c.capabilities.iterate({ q: "cash & debt", limit: 1 })) items.push(item);
+for await (const item of c.capabilities.iterate({ q: "cash & debt", limit: 1, recent: true })) items.push(item);
 const key = body.capability.key;
 const results = [await c.identity.get(), await c.identity.access("module", key), items,
   await c.capabilities.describe("module", key), await c.capabilities.resolve("module", key),
@@ -48,6 +51,11 @@ results.push(await c.data.research(company, { limit: 2, news: false }), await c.
   await c.runs.outputs(run), await c.usage.get(run), await c.runs.cancel(run), await c.data.collect(company, source),
   await c.data.extractFacts(company, run), await c.data.startResearch(company, op), await c.data.operation(op),
   await c.data.recover(source), await c.data.wait(op));
+await assert.rejects(c.modules.run(key, {input:body.input, requestId:request, beforeStart:function* () {}}), TypeError);
+await assert.rejects(c.modules.run(key, {input:body.input, requestId:request, beforeStart:async () => false}), /declined/);
+const journal = [];
+const completed = await c.modules.run(key, {input:body.input, requestId:request, beforeStart: prepared => { journal.push(prepared); }});
+results.push(journal[0],completed.receipt,completed.output,completed.usage,completed.cost);
 for (const client of [c.agents, c.workflows]) {
   const create = { name: "Welcome" };
   if (client === c.workflows) create.steps = [{ agent: "welcome", version: "1" }];

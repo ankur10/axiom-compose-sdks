@@ -1,9 +1,9 @@
 {
   "name": "axiom-compose-sdk",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Server-side JavaScript and TypeScript client for the Axiom Compose Platform API",
   "type": "module",
   "exports": { ".": { "types": "./node/index.d.ts", "import": "./node/index.js" } },
-  "files": ["node/index.js", "node/media.js", "node/index.d.ts", "node/models.d.ts", "MIGRATION.md", "LIFECYCLE.md", "examples", "openapi"],
+  "files": ["node/index.js", "node/media.js", "node/index.d.ts", "node/models.d.ts", "MIGRATION.md", "CHANGELOG.md", "LIFECYCLE.md", "examples", "openapi"],
   "engines": { "node": ">=20" }
 }
